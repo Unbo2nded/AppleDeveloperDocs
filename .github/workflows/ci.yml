@@ -35,7 +35,9 @@ jobs:
         run: |
           python3 -m json.tool .claude-plugin/plugin.json >/dev/null
           python3 -m json.tool .claude-plugin/marketplace.json >/dev/null
+          python3 -m json.tool scripts/server-description.json >/dev/null
           bash -n scripts/apple-docs-mcp
+          python3 -m py_compile scripts/serve-while-building.py
 
       - name: First start through the plugin's launcher
         run: python3 .github/scripts/first-start.py

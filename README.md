@@ -17,7 +17,7 @@ The tools appear in your next session.
 
 **Requirements:** macOS 14 or later, with Xcode 16 or later or the Command Line Tools (Swift 6). There's no account or key.
 
-The server runs on your Mac; Claude Code starts it for each session, and nothing is hosted. The first start after installing or updating builds the server from this repository's source, which takes about 10 seconds on an Apple silicon Mac. The build is kept in the plugin's data folder, so later starts are immediate.
+The server runs on your Mac; Claude Code starts it for each session, and nothing is hosted. The first start after installing or updating builds the server from this repository's source: about 10 seconds on an Apple silicon Mac, longer on slower ones. Claude Code connects right away, and a tool call made during the build waits for it. The build is kept in the plugin's data folder, so later starts are immediate.
 
 ## Tools
 
@@ -80,7 +80,7 @@ swift build -c release
 
 ## Troubleshooting
 
-- **The server doesn't connect the first time.** The first start builds the server. On a slow Mac this can outlast Claude Code's 30-second start limit. Start a new session once the build finishes, or set `MCP_TIMEOUT=60000`.
+- **The first tool call takes a while.** It waits for the build that follows an install or update. If the build fails, tool calls say why; the log is at `~/.claude/plugins/data/apple-docs-unbo2nded/build/build.log`.
 - **"building the server needs Xcode 16 or later".** Install Xcode, or the Command Line Tools with `xcode-select --install`.
 - **Stale or broken search results.** Delete `~/Library/Caches/apple-docs-mcp`. The indexes download again on the next search.
 
@@ -94,10 +94,11 @@ python3 .github/scripts/first-start.py
 
 - `Sources/AppleDocsKit`: fetching, rendering, search and the MCP protocol.
 - `Sources/apple-docs-mcp`: the stdio entry point.
-- `scripts/apple-docs-mcp`: the plugin's launcher. It builds the server on the first start and runs it.
+- `scripts/apple-docs-mcp`: the plugin's launcher. It runs the server, or, when the server needs building, `scripts/serve-while-building.py`.
+- `scripts/serve-while-building.py`: builds the server and answers Claude Code meanwhile from `scripts/server-description.json`, then hands over to the server. A test keeps that file identical to what the server says; after changing a tool, regenerate it with `swift run apple-docs-mcp --describe > scripts/server-description.json`.
 - `.claude-plugin`: the plugin and marketplace manifests. Keep their versions in step with `MCPServer.version`; a test checks this.
 
-CI runs the tests and a first start through the launcher on every push and pull request. Neither touches the network.
+CI runs the tests, and checks first starts through the launcher, including one the client gives up on, on every push and pull request. Neither touches the network.
 
 ## License
 
