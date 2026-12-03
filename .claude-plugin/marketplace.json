@@ -4,6 +4,9 @@
     "name": "Unbo2nded",
     "url": "https://github.com/Unbo2nded"
   },
+  "metadata": {
+    "description": "Unbo2nded's Claude Code plugins."
+  },
   "plugins": [
     {
       "name": "apple-docs",

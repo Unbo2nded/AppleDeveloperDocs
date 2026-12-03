@@ -9,5 +9,15 @@
   "homepage": "https://github.com/Unbo2nded/AppleDocsMCP",
   "repository": "https://github.com/Unbo2nded/AppleDocsMCP",
   "license": "MIT",
-  "keywords": ["apple", "swift", "swiftui", "appkit", "uikit", "documentation", "wwdc", "swift-evolution", "mcp"]
+  "keywords": ["apple", "swift", "swiftui", "appkit", "uikit", "documentation", "wwdc", "swift-evolution", "mcp"],
+  "network": {
+    "hosts": [
+      "developer.apple.com",
+      "docs.swift.org",
+      "www.swift.org",
+      "swift.org",
+      "download.swift.org",
+      "raw.githubusercontent.com"
+    ]
+  }
 }
