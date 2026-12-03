@@ -1,19 +1,25 @@
-# AppleDocsMCP
+# AppleDeveloperDocs
 
-[![CI](https://github.com/Unbo2nded/AppleDocsMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/Unbo2nded/AppleDocsMCP/actions/workflows/ci.yml)
+[![CI](https://github.com/Unbo2nded/AppleDeveloperDocs/actions/workflows/ci.yml/badge.svg)](https://github.com/Unbo2nded/AppleDeveloperDocs/actions/workflows/ci.yml) [![Live check](https://github.com/Unbo2nded/AppleDeveloperDocs/actions/workflows/live-check.yml/badge.svg)](https://github.com/Unbo2nded/AppleDeveloperDocs/actions/workflows/live-check.yml)
 
-An MCP server, packaged as a Claude Code plugin, that gives agents Apple's developer documentation and the Swift project's documentation, read from the source every time a tool runs. Docs change with every OS, Xcode and Swift release, so agents check the current page instead of relying on what they remember.
+Unofficial. An MCP server, packaged as a Claude Code plugin, that gives agents Apple's developer documentation and the Swift project's documentation, read from the source every time a tool runs. Docs change with every OS, Xcode and Swift release, so agents check the current page instead of relying on what they remember.
 
-This project isn't affiliated with Apple. The documentation belongs to Apple and the Swift project. The server fetches it when an agent asks, and stores only the search indexes, in your user cache folder.
+This project isn't affiliated with or endorsed by Apple. The documentation belongs to Apple and the Swift project. The server fetches it when an agent asks, and stores only the search indexes, in your user cache folder.
 
 ## Install in Claude Code
 
 ```
-/plugin marketplace add Unbo2nded/AppleDocsMCP
-/plugin install apple-docs@unbo2nded
+/plugin marketplace add Unbo2nded/AppleDeveloperDocs
+/plugin install apple-developer-docs@unbo2nded
 ```
 
-The tools appear in your next session.
+The tools appear in your next session. If you installed it as `apple-docs` (versions 1.0.x), remove that first with `/plugin uninstall apple-docs@unbo2nded`.
+
+## Example prompts
+
+- "Before you change our menu bar code, check `NSStatusItem` in Apple's docs: what's its current API, and what's new in macOS 27?"
+- "Search the Human Interface Guidelines for the menu bar and summarize what Apple says a menu bar extra should do."
+- "Find the WWDC25 session on Liquid Glass and tell me what it says about when to use the Clear variant."
 
 **Requirements:** macOS 14 or later, with Xcode 16 or later or the Command Line Tools (Swift 6). There's no account or key.
 
@@ -63,16 +69,16 @@ The default scopes are `swift`, `foundation`, `swiftui`, `appkit`, `uikit` and `
 Build the server, then configure your client to run it as a stdio server with no arguments:
 
 ```bash
-git clone https://github.com/Unbo2nded/AppleDocsMCP.git
-cd AppleDocsMCP
+git clone https://github.com/Unbo2nded/AppleDeveloperDocs.git
+cd AppleDeveloperDocs
 swift build -c release
 ```
 
 ```json
 {
   "mcpServers": {
-    "apple-docs": {
-      "command": "/path/to/AppleDocsMCP/.build/release/apple-docs-mcp"
+    "apple-developer-docs": {
+      "command": "/path/to/AppleDeveloperDocs/.build/release/apple-docs-mcp"
     }
   }
 }
@@ -80,7 +86,7 @@ swift build -c release
 
 ## Troubleshooting
 
-- **The first tool call takes a while.** It waits for the build that follows an install or update. If the build fails, tool calls say why; the log is at `~/.claude/plugins/data/apple-docs-unbo2nded/build/build.log`.
+- **The first tool call takes a while.** It waits for the build that follows an install or update. If the build fails, tool calls say why; the log is at `~/.claude/plugins/data/apple-developer-docs-unbo2nded/build/build.log`.
 - **"building the server needs Xcode 16 or later".** Install Xcode, or the Command Line Tools with `xcode-select --install`.
 - **Stale or broken search results.** Delete `~/Library/Caches/apple-docs-mcp`. The indexes download again on the next search.
 
@@ -98,7 +104,9 @@ python3 .github/scripts/first-start.py
 - `scripts/serve-while-building.py`: builds the server and answers Claude Code meanwhile from `scripts/server-description.json`, then hands over to the server. A test keeps that file identical to what the server says; after changing a tool, regenerate it with `swift run apple-docs-mcp --describe > scripts/server-description.json`.
 - `.claude-plugin`: the plugin and marketplace manifests. Keep their versions in step with `MCPServer.version`; a test checks this.
 
-CI runs the tests, and checks first starts through the launcher, including one the client gives up on, on every push and pull request. Neither touches the network.
+CI runs the tests, and checks first starts through the launcher, including one the client gives up on, on every push and pull request, on Xcode 16, 26 and 27. Neither touches the network.
+
+A live check runs every Monday and on demand: `.github/scripts/live-check.py` uses every tool against Apple's and swift.org's sites, so a change on their side that breaks a tool turns the badge red.
 
 ## License
 

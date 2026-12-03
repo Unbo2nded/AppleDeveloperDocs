@@ -109,9 +109,21 @@ import Testing
     }
 
     @Test func thePluginStartsTheServerThroughItsLauncher() throws {
-        let server = try manifest("plugin.json")["mcpServers"]?["apple-docs"]
+        let server = try manifest("plugin.json")["mcpServers"]?["docs"]
         #expect(server?["command"] == "bash")
         #expect(server?["args"] == ["${CLAUDE_PLUGIN_ROOT}/scripts/apple-docs-mcp"])
+    }
+
+    @Test func toolNamesFitTheAPILimit() throws {
+        // Claude Code calls a plugin's tool mcp__plugin_<plugin>_<server>__<tool>, and tool names can't pass 64 characters.
+        let plugin = try manifest("plugin.json")
+        let pluginName = try #require(plugin["name"]?.string)
+        for server in plugin["mcpServers"]?.object?.keys.sorted() ?? [] {
+            for tool in DocsTools.definitions.compactMap({ $0["name"]?.string }) {
+                let name = "mcp__plugin_\(pluginName)_\(server)__\(tool)"
+                #expect(name.count <= 64, "\(name) is \(name.count) characters")
+            }
+        }
     }
 
     @Test func theStandInAnswersWhatTheServerAnswers() throws {

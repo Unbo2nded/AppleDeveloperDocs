@@ -9,10 +9,10 @@
   },
   "plugins": [
     {
-      "name": "apple-docs",
+      "name": "apple-developer-docs",
       "source": "./",
-      "description": "Apple's developer documentation and the Swift docs, read live from developer.apple.com and swift.org.",
-      "version": "1.0.2",
+      "description": "Unofficial: Apple's developer documentation and the Swift docs, read live from developer.apple.com and swift.org.",
+      "version": "1.1.0",
       "license": "MIT",
       "keywords": ["apple", "swift", "documentation", "wwdc", "mcp"]
     }

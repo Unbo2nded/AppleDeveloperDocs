@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- The project is now AppleDeveloperDocs, and the plugin is now `apple-developer-docs@unbo2nded`; its MCP server is `docs`. To move from 1.0.x, uninstall `apple-docs@unbo2nded`, then add the marketplace from `Unbo2nded/AppleDeveloperDocs` and install `apple-developer-docs@unbo2nded`. The tools are unchanged.
+- The plugin and the README say it's unofficial, and the README has example prompts.
+- CI also runs on Xcode 27. A weekly live check uses every tool against Apple's and swift.org's sites, so a change on their side that breaks a tool shows up.
+
 ## 1.0.2
 
 - Searches and filters match Apple's typographic quotes and dashes, so "What's new in Swift" finds "What’s new in Swift".
