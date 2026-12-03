@@ -104,6 +104,13 @@ import Testing
         #expect(server?["args"] == ["${CLAUDE_PLUGIN_ROOT}/scripts/apple-docs-mcp"])
     }
 
+    @Test func theStandInAnswersWhatTheServerAnswers() throws {
+        let file = try JSON(parsing: Data(contentsOf: root.appending(path: "scripts/server-description.json")))
+        #expect(
+            file == MCPServer.describe(),
+            "Regenerate it: swift run apple-docs-mcp --describe > scripts/server-description.json")
+    }
+
     @Test func declaredHostsMatchTheOnesTheServerReads() throws {
         let declared = Set(try manifest("plugin.json")["network"]?["hosts"]?.strings ?? [])
         #expect(declared == AllowedHosts.hosts.union(["raw.githubusercontent.com"]))

@@ -3,9 +3,29 @@ import Foundation
 /// An MCP server over stdio: one JSON-RPC message per line in, one per line out.
 public final class MCPServer: Sendable {
     /// The server's version, reported to clients. The plugin manifests carry the same number.
-    public static let version = "1.0.0"
+    public static let version = "1.0.1"
     static let protocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
     static let defaultProtocolVersion = "2025-06-18"
+
+    /// What `initialize` returns, apart from the protocol version agreed with the client.
+    static let initializeResult: JSON = [
+        "capabilities": ["tools": ["listChanged": false]],
+        "serverInfo": [
+            "name": "apple-docs-mcp", "title": "Apple developer documentation, live", "version": .string(version),
+        ],
+        "instructions": .string(DocsTools.instructions),
+    ]
+
+    /// Everything the plugin's stand-in answers with while the server builds: scripts/server-description.json
+    /// is this, printed by `apple-docs-mcp --describe`, and a test keeps the two identical.
+    public static func describe() -> JSON {
+        [
+            "protocolVersions": .array(protocolVersions.map(JSON.string)),
+            "defaultProtocolVersion": .string(defaultProtocolVersion),
+            "initializeResult": initializeResult,
+            "tools": .array(DocsTools.definitions),
+        ]
+    }
 
     let tools: DocsTools
     let output = OutputChannel()
@@ -48,18 +68,10 @@ public final class MCPServer: Sendable {
         switch method {
         case "initialize":
             let requested = params["protocolVersion"]?.string ?? ""
-            let version = Self.protocolVersions.contains(requested) ? requested : Self.defaultProtocolVersion
-            return Self.result(
-                id: id,
-                [
-                    "protocolVersion": .string(version),
-                    "capabilities": ["tools": ["listChanged": false]],
-                    "serverInfo": [
-                        "name": "apple-docs-mcp", "title": "Apple developer documentation, live",
-                        "version": .string(Self.version),
-                    ],
-                    "instructions": .string(DocsTools.instructions),
-                ])
+            var result = Self.initializeResult.object ?? [:]
+            result["protocolVersion"] =
+                .string(Self.protocolVersions.contains(requested) ? requested : Self.defaultProtocolVersion)
+            return Self.result(id: id, .object(result))
         case "ping":
             return Self.result(id: id, [:])
         case "tools/list":

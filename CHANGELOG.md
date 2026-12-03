@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Claude Code connects right away on the first start after an install or update, even on Macs where building the server takes longer than the 30 seconds it waits. A stand-in answers until the build finishes, then hands over to the server, and tool calls made meanwhile wait for the build.
+- The build finishes even if Claude Code stops the server, so the next start is immediate.
+- If the build fails, tool calls say why, and the build log is kept in the plugin's data folder.
+
 ## 1.0.0
 
 The first release.

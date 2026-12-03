@@ -1,0 +1,187 @@
+{
+  "defaultProtocolVersion" : "2025-06-18",
+  "initializeResult" : {
+    "capabilities" : {
+      "tools" : {
+        "listChanged" : false
+      }
+    },
+    "instructions" : "Live documentation from Apple (developer.apple.com) and the Swift project (docs.swift.org, swift.org, and the swiftlang/swift-evolution repository), fetched from those sources when you call a tool, so it reflects what they publish today rather than what you remember. Check it before writing or reviewing code that depends on an API's exact declaration, availability, deprecation or behavior, a Human Interface Guidelines rule, a Swift language rule or a Swift Evolution proposal.\n\nTypical use: search_apple_docs for a symbol or article title, then read_apple_doc on a result's URL. Links inside a page can be passed straight back to read_apple_doc. Search matches titles in the documentation indexes, not full text: search for the type or member name, or read a framework's page and follow its Topics. Each result starts with the URL it came from and when it was fetched.",
+    "serverInfo" : {
+      "name" : "apple-docs-mcp",
+      "title" : "Apple developer documentation, live",
+      "version" : "1.0.1"
+    }
+  },
+  "protocolVersions" : [
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05"
+  ],
+  "tools" : [
+    {
+      "annotations" : {
+        "openWorldHint" : true,
+        "readOnlyHint" : true
+      },
+      "description" : "Find Apple API symbols, articles and sample code by title, using the live documentation indexes developer.apple.com's sidebar is built from, plus the Swift book, the Swift 6 migration guide, the SwiftPM documentation and the Human Interface Guidelines. Matches titles (and the parent's title), not full text. Returns URLs to read with read_apple_doc.",
+      "inputSchema" : {
+        "properties" : {
+          "limit" : {
+            "description" : "Most results to return (default 20).",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "query" : {
+            "description" : "A symbol, member or article title, like \"NSStatusItem\", \"NSStatusItem button\", \"frame(width:\" or \"Adopting Liquid Glass\".",
+            "type" : "string"
+          },
+          "scopes" : {
+            "description" : "Where to search. Framework ids as in developer.apple.com/documentation/<id> (\"appkit\", \"swiftui\", \"quartzcore\", …; list_apple_technologies lists them), or \"hig\", \"swift-book\", \"swift-migration\", \"swiftpm\". Default: swift, foundation, swiftui, appkit, uikit, swift-book.",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [
+          "query"
+        ],
+        "type" : "object"
+      },
+      "name" : "search_apple_docs",
+      "title" : "Search Apple developer documentation"
+    },
+    {
+      "annotations" : {
+        "openWorldHint" : true,
+        "readOnlyHint" : true
+      },
+      "description" : "Read a documentation page live from Apple or the Swift project, as Markdown: API reference (declaration, availability, discussion, topics, relationships), articles, sample code, release notes, technotes, the Human Interface Guidelines, the Swift book, swift.org's guides and other developer.apple.com pages such as the App Store Review Guidelines. Accepts a developer.apple.com, docs.swift.org or swift.org URL, or a path like \"appkit/nsstatusitem\" or \"/documentation/swiftui/view\". Long pages come in parts: pass page to get the next one.",
+      "inputSchema" : {
+        "properties" : {
+          "page" : {
+            "description" : "Which part of a long page (default 1).",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "url" : {
+            "description" : "The page's URL or documentation path.",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "url"
+        ],
+        "type" : "object"
+      },
+      "name" : "read_apple_doc",
+      "title" : "Read an Apple or Swift documentation page"
+    },
+    {
+      "annotations" : {
+        "openWorldHint" : true,
+        "readOnlyHint" : true
+      },
+      "description" : "List Apple's frameworks and technologies live from developer.apple.com/documentation/technologies, with the ids search_apple_docs takes as scopes. Pass filter to narrow the list and see summaries.",
+      "inputSchema" : {
+        "properties" : {
+          "filter" : {
+            "description" : "Only technologies whose name, id, summary or tags contain this text.",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "name" : "list_apple_technologies",
+      "title" : "List Apple frameworks and technologies"
+    },
+    {
+      "annotations" : {
+        "openWorldHint" : true,
+        "readOnlyHint" : true
+      },
+      "description" : "List the session videos of a WWDC (or another developer.apple.com/videos event), live from developer.apple.com.",
+      "inputSchema" : {
+        "properties" : {
+          "event" : {
+            "description" : "The event as in developer.apple.com/videos/<event>, like \"wwdc2025\". Default: the latest WWDC.",
+            "type" : "string"
+          },
+          "filter" : {
+            "description" : "Only videos whose title or topic contains this text.",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "name" : "list_wwdc_videos",
+      "title" : "List WWDC session videos"
+    },
+    {
+      "annotations" : {
+        "openWorldHint" : true,
+        "readOnlyHint" : true
+      },
+      "description" : "Read a developer.apple.com video's title, summary and full transcript with timestamps, live from developer.apple.com.",
+      "inputSchema" : {
+        "properties" : {
+          "page" : {
+            "description" : "Which part of a long transcript (default 1).",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "video" : {
+            "description" : "The video's developer.apple.com/videos/play/… URL, or event/number like \"wwdc2025/219\".",
+            "type" : "string"
+          }
+        },
+        "required" : [
+          "video"
+        ],
+        "type" : "object"
+      },
+      "name" : "read_wwdc_video",
+      "title" : "Read a WWDC session's transcript"
+    },
+    {
+      "annotations" : {
+        "openWorldHint" : true,
+        "readOnlyHint" : true
+      },
+      "description" : "Search Swift Evolution proposals with their current status from swift.org's feed, or read one proposal in full from the swiftlang/swift-evolution repository. Pass id to read one; otherwise query and/or status to list matching proposals, newest first.",
+      "inputSchema" : {
+        "properties" : {
+          "id" : {
+            "description" : "A proposal to read in full, like \"SE-0430\" or \"430\".",
+            "type" : "string"
+          },
+          "limit" : {
+            "description" : "Most proposals to list (default 30).",
+            "maximum" : 200,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "page" : {
+            "description" : "Which part of a long proposal (default 1).",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "query" : {
+            "description" : "Words that must all appear in the id, title or summary.",
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "Only proposals whose state contains this, like \"implemented\", \"accepted\" or \"review\".",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "name" : "swift_evolution",
+      "title" : "Swift Evolution proposals"
+    }
+  ]
+}

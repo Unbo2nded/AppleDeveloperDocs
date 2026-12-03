@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""Starts the server the way Claude Code starts the plugin's server: through scripts/apple-docs-mcp, with an
-empty plugin data folder and stdin held open. Checks that the first start builds the server, that it answers
-initialize and tools/list, that everything it writes to stdout is JSON-RPC, and that a second start reuses
-the build. It doesn't call the tools, so it never reaches the network."""
+"""Starts the server the way Claude Code starts the plugin's server: through scripts/apple-docs-mcp, with
+stdin held open. It checks three starts:
+
+1. A first start, with an empty plugin data folder. The launcher's stand-in must answer initialize and
+   tools/list at once, hold a tool call until the build finishes, and then hand over to the server, which
+   must list the same tools.
+2. A second start, which must reuse the build.
+3. A first start that the client gives up on, as Claude Code does after 30 seconds. The build must finish
+   anyway, so that the next start is immediate.
+
+Every line on stdout must be JSON-RPC. The tool call it makes is answered without the network.
+"""
 
 import json
 import os
 import select
+import signal
 import subprocess
 import sys
 import tempfile
@@ -21,18 +30,17 @@ TOOLS = [
     "search_apple_docs",
     "swift_evolution",
 ]
+INITIALIZE = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                         "clientInfo": {"name": "first-start-check", "version": "1"}}}
 
 
 def start(data_folder):
     env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT, CLAUDE_PLUGIN_DATA=data_folder)
     return subprocess.Popen(
         ["bash", os.path.join(ROOT, "scripts", "apple-docs-mcp")],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        env=env,
-        text=True,
-        bufsize=1,
-    )
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, text=True, bufsize=1,
+        start_new_session=True)  # its own process group, so the check can stop it the way a client might
 
 
 def send(server, message):
@@ -53,35 +61,68 @@ def receive(server, seconds):
         sys.exit(f"Not JSON on stdout: {line[:200]!r}")
 
 
-def session(data_folder, first_reply_within):
-    server = start(data_folder)
+def connect(server):
+    """Initializes and lists tools; both must be answered at once, built or not."""
     began = time.monotonic()
-    send(server, {"jsonrpc": "2.0", "id": 1, "method": "initialize",
-                  "params": {"protocolVersion": "2025-06-18", "capabilities": {},
-                             "clientInfo": {"name": "first-start-check", "version": "1"}}})
-    initialized = receive(server, first_reply_within)
-    seconds = time.monotonic() - began
+    send(server, INITIALIZE)
+    initialized = receive(server, 10)
     if initialized.get("id") != 1 or initialized["result"]["serverInfo"]["name"] != "apple-docs-mcp":
         sys.exit(f"Unexpected initialize reply: {initialized}")
     send(server, {"jsonrpc": "2.0", "method": "notifications/initialized"})
     send(server, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    listed = receive(server, 30)
-    names = sorted(tool["name"] for tool in listed["result"]["tools"])
-    if names != TOOLS:
-        sys.exit(f"Unexpected tools: {names}")
+    tools = receive(server, 10)["result"]["tools"]
+    if sorted(tool["name"] for tool in tools) != TOOLS:
+        sys.exit(f"Unexpected tools: {[tool['name'] for tool in tools]}")
+    return began, time.monotonic() - began, tools
+
+
+def session(data_folder):
+    server = start(data_folder)
+    began, connected, tools = connect(server)
+    # search_apple_docs refuses an empty query before it fetches anything.
+    send(server, {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                  "params": {"name": "search_apple_docs", "arguments": {}}})
+    called = receive(server, 900)
+    answered = time.monotonic() - began
+    result = called.get("result") or {}
+    if called.get("id") != 3 or result.get("isError") is not True or "query is required" not in result["content"][0]["text"]:
+        sys.exit(f"Unexpected tool call reply: {called}")
+    # By now the server itself answers, and it must list what the stand-in listed.
+    send(server, {"jsonrpc": "2.0", "id": 4, "method": "tools/list"})
+    if receive(server, 30)["result"]["tools"] != tools:
+        sys.exit("The server lists different tools from the stand-in; regenerate scripts/server-description.json.")
     server.stdin.close()
-    # Nothing more may reach stdout before the server exits.
     rest = server.stdout.read()
     if rest.strip():
         sys.exit(f"Unexpected output after the last reply: {rest[:200]!r}")
     if server.wait(timeout=30) != 0:
         sys.exit(f"The server exited with status {server.returncode}.")
-    return seconds
+    return connected, answered
+
+
+def abandoned_start(data_folder):
+    server = start(data_folder)
+    connect(server)
+    os.killpg(server.pid, signal.SIGTERM)  # as a client does when it stops waiting
+    server.wait(timeout=30)
+    stamp = os.path.join(data_folder, "build", "built-from")
+    deadline = time.monotonic() + 900
+    while not os.path.exists(stamp):
+        if time.monotonic() > deadline:
+            sys.exit("The build didn't finish after the client stopped the server.")
+        time.sleep(1)
+    connected, answered = session(data_folder)
+    if answered > 10:
+        sys.exit(f"The start after the abandoned one took {answered:.1f} s to answer a tool call.")
 
 
 with tempfile.TemporaryDirectory() as data_folder:
-    first = session(data_folder, first_reply_within=900)
-    print(f"First start, including the build: initialize answered after {first:.1f} s.")
-    second = session(data_folder, first_reply_within=30)
-    print(f"Second start, reusing the build: initialize answered after {second:.1f} s.")
-print("The plugin's server starts, answers and writes only JSON-RPC to stdout.")
+    connected, answered = session(data_folder)
+    print(f"First start: connected after {connected:.1f} s; the first tool call, which waited for the build, "
+          f"was answered after {answered:.1f} s.")
+    connected, answered = session(data_folder)
+    print(f"Second start: connected after {connected:.1f} s; tool call answered after {answered:.1f} s.")
+with tempfile.TemporaryDirectory() as data_folder:
+    abandoned_start(data_folder)
+    print("A first start that the client stopped still finished its build, and the next start was immediate.")
+print("The plugin's server starts at once, answers, and writes only JSON-RPC to stdout.")

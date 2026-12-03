@@ -45,11 +45,12 @@ extension JSON {
         }
     }
 
-    /// One line of JSON: JSONSerialization escapes the line breaks inside strings.
-    public func serialized() -> Data {
-        (try? JSONSerialization.data(
-            withJSONObject: foundationValue, options: [.fragmentsAllowed, .withoutEscapingSlashes]))
-            ?? Data("null".utf8)
+    /// One line of JSON, since JSONSerialization escapes the line breaks inside strings; or, `pretty`,
+    /// indented with sorted keys, for files kept in the repository.
+    public func serialized(pretty: Bool = false) -> Data {
+        var options: JSONSerialization.WritingOptions = [.fragmentsAllowed, .withoutEscapingSlashes]
+        if pretty { options.formUnion([.prettyPrinted, .sortedKeys]) }
+        return (try? JSONSerialization.data(withJSONObject: foundationValue, options: options)) ?? Data("null".utf8)
     }
 
     public subscript(key: String) -> JSON? {
