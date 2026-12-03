@@ -256,16 +256,28 @@ public final class DocsTools: Sendable {
         let searched = scopes.compactMap { loaded[$0] }
         var names = searched.map(\.scope).filter { $0 != "technologies" }
         if names.isEmpty { names = ["Apple's technology list"] }
-        let hits = Searcher.rank(query, in: searched.flatMap(\.entries), limit: limit)
+        let (hits, partial) = Searcher.rank(query, in: searched.flatMap(\.entries), limit: limit)
+        let text = Self.searchText(
+            query: query, names: names, hits: hits, partial: partial, freshness: searched.map(\.freshness),
+            problems: problems)
+        return ToolOutput(text: text, isError: searched.isEmpty)
+    }
 
+    static func searchText(
+        query: String, names: [String], hits: [IndexEntry], partial: Bool, freshness: [String], problems: [String]
+    ) -> String {
+        let scopes = names.joined(separator: ", ")
         var lines: [String] = []
         if hits.isEmpty {
             lines.append(
-                "No titles match \"\(query)\" in \(names.joined(separator: ", ")). Search matches titles, not full "
-                    + "text: try the type or member name, a shorter query, or other scopes (list_apple_technologies "
-                    + "gives framework ids; \"hig\" searches the Human Interface Guidelines).")
+                "No titles match \"\(query)\" in \(scopes). Search matches titles, not full text: try the type or "
+                    + "member name, a shorter query, or other scopes (list_apple_technologies gives framework ids; "
+                    + "\"hig\" searches the Human Interface Guidelines).")
         } else {
-            lines.append("Titles matching \"\(query)\" in \(names.joined(separator: ", ")):")
+            lines.append(
+                partial
+                    ? "No title in \(scopes) has every word of \"\(query)\". These have the most of them:"
+                    : "Titles matching \"\(query)\" in \(scopes):")
             for (offset, hit) in hits.enumerated() {
                 var line = "\(offset + 1). \(hit.title) · \(Searcher.kindName(hit.kind))"
                 if let parent = hit.parent { line += " · in \(parent)" }
@@ -275,9 +287,9 @@ public final class DocsTools: Sendable {
             }
         }
         lines.append("")
-        lines.append("Indexes, re-checked with their source just now: " + searched.map(\.freshness).joined(separator: "; "))
+        lines.append("Indexes, re-checked with their source just now: " + freshness.joined(separator: "; "))
         if !problems.isEmpty { lines.append("Not searched: " + problems.joined(separator: "; ")) }
-        return ToolOutput(text: lines.joined(separator: "\n"), isError: searched.isEmpty)
+        return lines.joined(separator: "\n")
     }
 
     func read(_ arguments: [String: JSON]) async throws -> ToolOutput {
@@ -317,13 +329,13 @@ public final class DocsTools: Sendable {
     }
 
     func technologies(_ arguments: [String: JSON]) async throws -> ToolOutput {
-        let filter = (arguments["filter"]?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let filter = Searcher.normalized(arguments["filter"]?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let (list, stored) = try await indexes.technologies()
         let matching =
             filter.isEmpty
             ? list
             : list.filter {
-                ([$0.title, $0.id, $0.summary] + $0.tags).joined(separator: " ").lowercased().contains(filter)
+                Searcher.normalized(([$0.title, $0.id, $0.summary] + $0.tags).joined(separator: " ")).contains(filter)
             }
         guard !matching.isEmpty else { throw ToolError("No technology matches \"\(filter)\".") }
         var lines = [
@@ -356,9 +368,9 @@ public final class DocsTools: Sendable {
         } catch FetchError.status(404, _) {
             throw ToolError("No video event \"\(event)\" on developer.apple.com/videos.")
         }
-        let filter = (arguments["filter"]?.string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        let filter = Searcher.normalized(arguments["filter"]?.string ?? "").trimmingCharacters(in: .whitespaces)
         let listings = WWDC.listings(in: html, event: event).filter {
-            filter.isEmpty || ($0.title + " " + $0.category).lowercased().contains(filter)
+            filter.isEmpty || Searcher.normalized($0.title + " " + $0.category).contains(filter)
         }
         guard !listings.isEmpty else {
             throw ToolError(filter.isEmpty ? "No videos found on \(url.absoluteString)." : "No \(event) video matches \"\(filter)\".")
@@ -408,12 +420,12 @@ public final class DocsTools: Sendable {
             return try paged(header + "\n\n" + text, source: URL(string: proposal.webURL) ?? source, page: max(arguments["page"]?.int ?? 1, 1))
         }
 
-        let words = (arguments["query"]?.string ?? "").lowercased()
+        let words = Searcher.normalized(arguments["query"]?.string ?? "")
             .split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
         let state = (arguments["status"]?.string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
         let limit = min(max(arguments["limit"]?.int ?? 30, 1), 200)
         let matching = proposals.filter { proposal in
-            let text = "\(proposal.id) \(proposal.title) \(proposal.summary)".lowercased()
+            let text = Searcher.normalized("\(proposal.id) \(proposal.title) \(proposal.summary)")
             return words.allSatisfy { text.contains($0) } && (state.isEmpty || proposal.state.lowercased().contains(state))
         }.sorted(by: Evolution.newestFirst)
         guard !matching.isEmpty else { throw ToolError("No proposal matches in \(feed).") }

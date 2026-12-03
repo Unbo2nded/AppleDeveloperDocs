@@ -20,9 +20,9 @@ public struct IndexEntry: Sendable {
         self.parent = parent
         self.deprecated = deprecated
         self.beta = beta
-        titleKey = title.lowercased()
+        titleKey = Searcher.normalized(title)
         nameKey = Self.proseKinds.contains(kind) ? titleKey : Self.name(of: titleKey)
-        contextKey = ((parent ?? "") + " " + title).lowercased()
+        contextKey = Searcher.normalized((parent ?? "") + " " + title)
     }
 
     /// Pages whose titles are prose, not declarations.
@@ -310,11 +310,45 @@ public enum Searcher {
 
     public static func kindName(_ kind: String) -> String { kindNames[kind] ?? kind }
 
-    /// Ranks entries whose title matches the query: exact, then name before the argument list, then prefix,
-    /// then substring, then every word of the query in the title or its parent's title.
-    public static func rank(_ query: String, in entries: [IndexEntry], limit: Int) -> [IndexEntry] {
-        let needle = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+    /// Text for matching: lowercase, with typographic quotes and dashes made plain, since Apple's titles
+    /// say "What’s new" and people type "What's new".
+    public static func normalized(_ text: String) -> String {
+        var result = ""
+        result.reserveCapacity(text.utf8.count)
+        for character in text.lowercased() {
+            switch character {
+            case "\u{2018}", "\u{2019}", "\u{201B}", "\u{2032}": result.append("'")
+            case "\u{201C}", "\u{201D}", "\u{2033}": result.append("\"")
+            case "\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2014}", "\u{2212}": result.append("-")
+            case "\u{00A0}", "\u{202F}": result.append(" ")
+            default: result.append(character)
+            }
+        }
+        return result
+    }
+
+    /// Words too common in titles to count as a match on their own.
+    static let commonWords: Set<String> = [
+        "a", "an", "and", "as", "at", "by", "for", "from", "in", "into", "is", "it", "of", "on", "or", "the", "to",
+        "with", "your",
+    ]
+
+    /// The words of a query worth matching on their own: letters and digits, two or more of them, and not
+    /// one of the common words, unless the query has nothing else.
+    static func words(of needle: String) -> [String] {
         let words = needle.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        let telling = words.filter { $0.count > 1 && !commonWords.contains($0) }
+        return telling.isEmpty ? words : telling
+    }
+
+    /// Ranks entries whose title matches the query: exact, then name before the argument list, then prefix,
+    /// then substring, then every word of the query in the title or its parent's title. When no entry has
+    /// every word, it returns the entries with the most of them instead, and says so with `partial`.
+    public static func rank(_ query: String, in entries: [IndexEntry], limit: Int) -> (
+        entries: [IndexEntry], partial: Bool
+    ) {
+        let needle = normalized(query).trimmingCharacters(in: .whitespacesAndNewlines)
+        let words = words(of: needle)
         var scored: [(score: Int, order: Int, entry: IndexEntry)] = []
         var seen = Set<String>()
         for (order, entry) in entries.enumerated() {
@@ -325,7 +359,41 @@ public enum Searcher {
             if entry.deprecated { score -= 150 }
             scored.append((score, order, entry))
         }
+        // With two words or fewer, "most of them" would be one word, which matches too much to help.
+        if scored.isEmpty, words.count > 2 {
+            return (closest(words: words, in: entries, limit: limit), true)
+        }
         scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.order < $1.order }
+        return (scored.prefix(limit).map(\.entry), false)
+    }
+
+    /// The entries whose title, with its parent's, has at least half of the words, and at least two. A word
+    /// counts most as a whole word of the title, less inside one of its words, and least in the parent's title.
+    static func closest(words: [String], in entries: [IndexEntry], limit: Int) -> [IndexEntry] {
+        let needed = max(2, (words.count + 1) / 2)
+        var scored: [(weight: Int, order: Int, entry: IndexEntry)] = []
+        var seen = Set<String>()
+        for (order, entry) in entries.enumerated() {
+            let titleWords = Set(entry.titleKey.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init))
+            var matched = 0
+            var weight = 0
+            for word in words {
+                if titleWords.contains(word) {
+                    (matched, weight) = (matched + 1, weight + 3)
+                } else if entry.titleKey.contains(word) {
+                    (matched, weight) = (matched + 1, weight + 2)
+                } else if entry.contextKey.contains(word) {
+                    (matched, weight) = (matched + 1, weight + 1)
+                }
+            }
+            guard matched >= needed, seen.insert(entry.url).inserted else { continue }
+            scored.append((weight, order, entry))
+        }
+        scored.sort { lhs, rhs in
+            if lhs.weight != rhs.weight { return lhs.weight > rhs.weight }
+            if lhs.entry.title.count != rhs.entry.title.count { return lhs.entry.title.count < rhs.entry.title.count }
+            return lhs.order < rhs.order
+        }
         return scored.prefix(limit).map(\.entry)
     }
 

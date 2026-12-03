@@ -133,7 +133,39 @@ import Testing
     ]
 
     @Test func exactTitleComesFirst() {
-        #expect(Searcher.rank("NSStatusItem", in: entries, limit: 5).first?.title == "NSStatusItem")
+        #expect(Searcher.rank("NSStatusItem", in: entries, limit: 5).entries.first?.title == "NSStatusItem")
+    }
+
+    @Test func typographicQuotesMatchPlainOnes() {
+        #expect(Searcher.normalized("What’s “new” — Now") == "what's \"new\" - now")
+        let articles = [
+            IndexEntry(title: "What’s new in SwiftUI", url: "https://developer.apple.com/a", kind: "article", parent: "SwiftUI")
+        ]
+        let found = Searcher.rank("What's new in SwiftUI", in: articles, limit: 5)
+        #expect(found.entries.map(\.url) == ["https://developer.apple.com/a"])
+        #expect(!found.partial)
+    }
+
+    @Test func closestTitlesWhenNoneHasEveryWord() {
+        let guidelines = [
+            IndexEntry(title: "Toolbars", url: "https://developer.apple.com/t", kind: "guideline", parent: "Menus and actions"),
+            IndexEntry(title: "The menu bar", url: "https://developer.apple.com/m", kind: "guideline", parent: "Menus and actions"),
+            IndexEntry(title: "Sliders", url: "https://developer.apple.com/s", kind: "guideline", parent: "Selection and input"),
+        ]
+        let found = Searcher.rank("menu bar extras", in: guidelines, limit: 5)
+        #expect(found.partial)
+        #expect(found.entries.first?.url == "https://developer.apple.com/m")
+        #expect(!found.entries.contains { $0.url == "https://developer.apple.com/s" })
+        #expect(Searcher.rank("nothing like this", in: guidelines, limit: 5).entries.isEmpty)
+    }
+
+    @Test func commonWordsDontCountAsMatches() {
+        #expect(Searcher.words(of: "what's new in swiftui") == ["what", "new", "swiftui"])
+        #expect(Searcher.words(of: "in the") == ["in", "the"])
+        let samples = [
+            IndexEntry(title: "Planning travel in a SwiftUI app", url: "https://developer.apple.com/p", kind: "sampleCode", parent: "View fundamentals")
+        ]
+        #expect(Searcher.rank("Wizards in SwiftUI", in: samples, limit: 5).entries.isEmpty)
     }
 
     @Test func declarationTitlesMatchByName() {
@@ -145,11 +177,11 @@ import Testing
             IndexEntry(title: "func buttonAction()", url: "https://developer.apple.com/a", kind: "method", parent: "X"),
             IndexEntry(title: "var button: NSStatusBarButton?", url: "https://developer.apple.com/b", kind: "property", parent: "NSStatusItem"),
         ]
-        #expect(Searcher.rank("button", in: entries, limit: 2).first?.url == "https://developer.apple.com/b")
+        #expect(Searcher.rank("button", in: entries, limit: 2).entries.first?.url == "https://developer.apple.com/b")
     }
 
     @Test func parentTitleNarrowsMembers() {
-        let hits = Searcher.rank("NSStatusItem button", in: entries, limit: 5)
+        let hits = Searcher.rank("NSStatusItem button", in: entries, limit: 5).entries
         #expect(hits.map(\.url) == ["https://developer.apple.com/documentation/appkit/nsstatusitem/button"])
     }
 

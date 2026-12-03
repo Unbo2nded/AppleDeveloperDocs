@@ -19,6 +19,7 @@ import os
 import select
 import subprocess
 import sys
+import time
 
 root, scratch, binary, stamp, stamp_file = sys.argv[1:6]
 log_path = os.path.join(scratch, "build.log")
@@ -87,7 +88,10 @@ def answer(line, unavailable=None):
 
 
 os.makedirs(scratch, exist_ok=True)
-with open(log_path, "wb") as log:
+# Appended to, not replaced: two first starts at once both build, and neither may wipe the other's log.
+with open(log_path, "ab") as log:
+    log.write(f"--- build started {time.strftime('%Y-%m-%d %H:%M:%S')} by process {os.getpid()} ---\n".encode())
+    log.flush()
     build = subprocess.Popen(
         ["/bin/sh", "-c",
          'swift build -c release --package-path "$1" --scratch-path "$2" --product apple-docs-mcp'
