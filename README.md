@@ -4,6 +4,15 @@ A local MCP server that gives agents Apple's developer documentation and the Swi
 
 This project isn't affiliated with Apple. The documentation belongs to Apple and the Swift project. The server fetches it when an agent asks, and stores only the search indexes, in your user cache folder.
 
+## Install in Claude Code
+
+```
+/plugin marketplace add Unbo2nded/AppleDocsMCP
+/plugin install apple-docs@unbo2nded
+```
+
+It needs macOS 14 or later with Swift 6 (Xcode 16 or later). The server runs on your Mac, started by Claude Code for each session; nothing is hosted. The first start after installing or updating builds it from this repository's source, which takes about 10 seconds. The build is kept in the plugin's data folder, so later starts are immediate.
+
 ## Sources
 
 The server reads these hosts and refuses every other one, including on redirects:
@@ -41,18 +50,21 @@ Search matches titles (and the parent's title), not full text. It uses the same 
 
 The default scopes are `swift`, `foundation`, `swiftui`, `appkit`, `uikit` and `swift-book`. Set `APPLE_DOCS_SCOPES` to a comma-separated list to change them. Other scopes are any framework id (the last part of `developer.apple.com/documentation/<id>`), `hig`, `swift-migration` and `swiftpm`.
 
-## Build and install
+## Other MCP clients
+
+Build the server and run it as a stdio server with no arguments:
 
 ```bash
 swift build -c release
-cp .build/release/apple-docs-mcp ~/.local/bin/
-claude mcp add --scope user apple-docs -- ~/.local/bin/apple-docs-mcp
+.build/release/apple-docs-mcp
 ```
-
-Run the first two commands again after changing the code. Other MCP clients run the same binary as a stdio server with no arguments.
 
 ## Tests
 
 ```bash
 swift test
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

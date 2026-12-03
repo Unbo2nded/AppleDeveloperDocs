@@ -1,0 +1,28 @@
+#!/bin/bash
+# Starts the documentation server. The first start after the plugin is installed or updated builds it
+# from the plugin's source with the Swift toolchain (about 10 seconds); later starts reuse that build.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Claude Code gives plugins a data folder that outlives updates; run by hand, the build goes in .build.
+if [ -n "${CLAUDE_PLUGIN_DATA:-}" ]; then
+  scratch="$CLAUDE_PLUGIN_DATA/build"
+else
+  scratch="$root/.build"
+fi
+binary="$scratch/release/apple-docs-mcp"
+stamp_file="$scratch/built-from"
+# The build is current when it was made from these exact sources.
+stamp="$(find "$root/Package.swift" "$root/Sources" -type f -name '*.swift' -exec cksum {} + | sort | cksum)"
+
+if [ ! -x "$binary" ] || [ "$(cat "$stamp_file" 2>/dev/null)" != "$stamp" ]; then
+  if ! command -v swift >/dev/null 2>&1; then
+    echo "apple-docs: building the server needs Swift 6 (Xcode 16 or later) on macOS 14 or later." >&2
+    exit 1
+  fi
+  # stdout is the MCP channel, so the build reports on stderr.
+  swift build -c release --package-path "$root" --scratch-path "$scratch" --product apple-docs-mcp 1>&2
+  printf '%s' "$stamp" >"$stamp_file"
+fi
+
+exec "$binary"
