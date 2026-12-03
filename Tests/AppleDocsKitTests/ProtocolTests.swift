@@ -72,6 +72,16 @@ import Testing
         #expect(reply.items.compactMap { $0["id"]?.int } == [7, 8])
     }
 
+    @Test func everySearchResultIsListed() throws {
+        // The answer, partial or not, lists what was found: a regression test for 1.0.2's first draft.
+        let text = DocsTools.searchText(
+            query: "menu bar extras", names: ["hig"],
+            hits: [IndexEntry(title: "The menu bar", url: "https://developer.apple.com/m", kind: "guideline", parent: "Menus and actions")],
+            partial: true, freshness: ["hig (172 pages)"], problems: [])
+        #expect(text.contains("has every word"))
+        #expect(text.contains("1. The menu bar · guideline · in Menus and actions\n   https://developer.apple.com/m"))
+    }
+
     @Test func toolMistakesComeBackAsToolErrors() async throws {
         let missing = try await reply(
             #"{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"search_apple_docs","arguments":{}}}"#)

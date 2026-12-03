@@ -54,7 +54,7 @@ The server reads these hosts and refuses every other one, including on redirects
 
 ## Search
 
-Search matches titles (and the parent's title), not full text. It uses the same index files developer.apple.com's sidebar is built from. Apple's site-wide search isn't used.
+Search matches titles (and the parent's title), not full text. It uses the same index files developer.apple.com's sidebar is built from. Apple's site-wide search isn't used. When no title has every word of a longer query, it lists the titles with the most of them, and says so. Typographic quotes and dashes match plain ones.
 
 The default scopes are `swift`, `foundation`, `swiftui`, `appkit`, `uikit` and `swift-book`. Set `APPLE_DOCS_SCOPES` to a comma-separated list to change them. Other scopes are any framework id (the last part of `developer.apple.com/documentation/<id>`), `hig`, `swift-migration` and `swiftpm`. The first search downloads the default indexes, about 22 MB.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Searches and filters match Apple's typographic quotes and dashes, so "What's new in Swift" finds "What’s new in Swift".
+- When no title has every word of a query of three or more words, search lists the titles with the most of them, and says so. Common words like "in" and "the" don't count.
+- When two first starts overlap, the build log keeps both builds' output.
+
 ## 1.0.1
 
 - Claude Code connects right away on the first start after an install or update, even on Macs where building the server takes longer than the 30 seconds it waits. A stand-in answers until the build finishes, then hands over to the server, and tool calls made meanwhile wait for the build.

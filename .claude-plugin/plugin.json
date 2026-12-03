@@ -1,6 +1,6 @@
 {
   "name": "apple-docs",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Apple's developer documentation and the Swift docs, read live from developer.apple.com and swift.org: API reference, Human Interface Guidelines, WWDC session transcripts, the Swift book and Swift Evolution proposals.",
   "author": {
     "name": "Unbo2nded",
