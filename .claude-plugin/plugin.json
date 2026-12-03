@@ -10,6 +10,12 @@
   "repository": "https://github.com/Unbo2nded/AppleDocsMCP",
   "license": "MIT",
   "keywords": ["apple", "swift", "swiftui", "appkit", "uikit", "documentation", "wwdc", "swift-evolution", "mcp"],
+  "mcpServers": {
+    "apple-docs": {
+      "command": "bash",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/apple-docs-mcp"]
+    }
+  },
   "network": {
     "hosts": [
       "developer.apple.com",

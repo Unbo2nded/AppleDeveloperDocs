@@ -2,7 +2,10 @@ import Foundation
 
 /// An MCP server over stdio: one JSON-RPC message per line in, one per line out.
 public final class MCPServer: Sendable {
+    /// The server's version, reported to clients. The plugin manifests carry the same number.
+    public static let version = "1.0.0"
     static let protocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
+    static let defaultProtocolVersion = "2025-06-18"
 
     let tools: DocsTools
     let output = OutputChannel()
@@ -11,57 +14,66 @@ public final class MCPServer: Sendable {
         self.tools = tools
     }
 
+    /// Answers one line from the client on stdout.
     public func handle(line: String) async {
+        if let reply = await reply(toLine: line) { await output.send(reply) }
+    }
+
+    /// The reply one line of input needs: nil for notifications, an array for a batch.
+    public func reply(toLine line: String) async -> JSON? {
         let message: JSON
         do {
             message = try JSON(parsing: Data(line.utf8))
         } catch {
-            await output.send(Self.error(id: .null, code: -32700, message: "Parse error"))
-            return
+            return Self.error(id: .null, code: -32700, message: "Parse error")
         }
         if case .array(let batch) = message {
-            for item in batch { await handle(message: item) }
-        } else {
-            await handle(message: message)
+            var replies: [JSON] = []
+            for item in batch {
+                if let reply = await reply(to: item) { replies.append(reply) }
+            }
+            return replies.isEmpty ? nil : .array(replies)
         }
+        return await reply(to: message)
     }
 
-    func handle(message: JSON) async {
-        // Responses and notifications get no reply.
-        guard let method = message["method"]?.string, let id = message["id"], id != .null else { return }
+    func reply(to message: JSON) async -> JSON? {
+        // Notifications, and replies to requests this server never sends, get no answer.
+        guard let id = message["id"], id != .null else { return nil }
+        guard let method = message["method"]?.string else {
+            return message["result"] == nil && message["error"] == nil
+                ? Self.error(id: id, code: -32600, message: "Invalid request") : nil
+        }
         let params = message["params"]?.object ?? [:]
-        let reply: JSON
         switch method {
         case "initialize":
             let requested = params["protocolVersion"]?.string ?? ""
-            let version = Self.protocolVersions.contains(requested) ? requested : "2025-06-18"
-            reply = Self.result(
+            let version = Self.protocolVersions.contains(requested) ? requested : Self.defaultProtocolVersion
+            return Self.result(
                 id: id,
                 [
                     "protocolVersion": .string(version),
                     "capabilities": ["tools": ["listChanged": false]],
                     "serverInfo": [
-                        "name": "apple-docs-mcp", "title": "Apple developer documentation, live", "version": "1.0.0",
+                        "name": "apple-docs-mcp", "title": "Apple developer documentation, live",
+                        "version": .string(Self.version),
                     ],
                     "instructions": .string(DocsTools.instructions),
                 ])
         case "ping":
-            reply = Self.result(id: id, [:])
+            return Self.result(id: id, [:])
         case "tools/list":
-            reply = Self.result(id: id, ["tools": .array(DocsTools.definitions)])
+            return Self.result(id: id, ["tools": .array(DocsTools.definitions)])
         case "tools/call":
             let name = params["name"]?.string ?? ""
-            if let outcome = await tools.call(name, params["arguments"]?.object ?? [:]) {
-                reply = Self.result(
-                    id: id,
-                    ["content": [["type": "text", "text": .string(outcome.text)]], "isError": .bool(outcome.isError)])
-            } else {
-                reply = Self.error(id: id, code: -32602, message: "Unknown tool: \(name)")
+            guard let outcome = await tools.call(name, params["arguments"]?.object ?? [:]) else {
+                return Self.error(id: id, code: -32602, message: "Unknown tool: \(name)")
             }
+            return Self.result(
+                id: id, ["content": [["type": "text", "text": .string(outcome.text)]], "isError": .bool(outcome.isError)])
         default:
-            reply = Self.error(id: id, code: -32601, message: "Method not found: \(method)")
+            return Self.error(id: id, code: -32601, message: "Method not found: \(method)")
         }
-        await output.send(reply)
     }
 
     static func result(id: JSON, _ result: JSON) -> JSON {
