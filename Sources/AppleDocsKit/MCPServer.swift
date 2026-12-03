@@ -3,7 +3,7 @@ import Foundation
 /// An MCP server over stdio: one JSON-RPC message per line in, one per line out.
 public final class MCPServer: Sendable {
     /// The server's version, reported to clients. The plugin manifests carry the same number.
-    public static let version = "1.0.2"
+    public static let version = "1.1.0"
     static let protocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
     static let defaultProtocolVersion = "2025-06-18"
 
@@ -11,7 +11,7 @@ public final class MCPServer: Sendable {
     static let initializeResult: JSON = [
         "capabilities": ["tools": ["listChanged": false]],
         "serverInfo": [
-            "name": "apple-docs-mcp", "title": "Apple developer documentation, live", "version": .string(version),
+            "name": "apple-docs-mcp", "title": "Apple developer documentation, live (unofficial)", "version": .string(version),
         ],
         "instructions": .string(DocsTools.instructions),
     ]

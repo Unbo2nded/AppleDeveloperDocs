@@ -15,8 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-15 ships Xcode 16, the oldest toolchain the README promises; macos-latest tracks the newest.
-        os: [macos-15, macos-latest]
+        # macos-15 has Xcode 16, the oldest toolchain the README promises; macos-latest has Xcode 26;
+        # xcode-27 is GitHub's Xcode 27 image on macOS 27.
+        os: [macos-15, macos-latest, xcode-27]
     runs-on: ${{ matrix.os }}
     steps:
       # Pinned to a commit: the Unbo2nded organization requires actions to be pinned by SHA.

@@ -9,8 +9,8 @@
     "instructions" : "Live documentation from Apple (developer.apple.com) and the Swift project (docs.swift.org, swift.org, and the swiftlang/swift-evolution repository), fetched from those sources when you call a tool, so it reflects what they publish today rather than what you remember. Check it before writing or reviewing code that depends on an API's exact declaration, availability, deprecation or behavior, a Human Interface Guidelines rule, a Swift language rule or a Swift Evolution proposal.\n\nTypical use: search_apple_docs for a symbol or article title, then read_apple_doc on a result's URL. Links inside a page can be passed straight back to read_apple_doc. Search matches titles in the documentation indexes, not full text: search for the type or member name, or read a framework's page and follow its Topics. Each result starts with the URL it came from and when it was fetched.",
     "serverInfo" : {
       "name" : "apple-docs-mcp",
-      "title" : "Apple developer documentation, live",
-      "version" : "1.0.2"
+      "title" : "Apple developer documentation, live (unofficial)",
+      "version" : "1.1.0"
     }
   },
   "protocolVersions" : [

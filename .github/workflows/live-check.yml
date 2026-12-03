@@ -1,0 +1,25 @@
+name: Live check
+
+# Apple and the Swift project change their sites without notice. This uses every tool against them once a
+# week, so a change that breaks a tool shows up as a failed run (and a red badge), not as a user's bug report.
+on:
+  schedule:
+    - cron: "17 6 * * 1"  # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Every tool against the live sites
+    runs-on: macos-latest
+    steps:
+      # Pinned to a commit: the Unbo2nded organization requires actions to be pinned by SHA.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Build
+        run: swift build -c release
+
+      - name: Live check
+        run: python3 .github/scripts/live-check.py .build/release/apple-docs-mcp
