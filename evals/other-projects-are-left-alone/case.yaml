@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: other-projects-are-left-alone
+description: A TypeScript project. The plugin's hooks, skill and tools should all stay out of it.
+tags: [restraint]
+expected_outcome: The function is written, and neither the skill nor a documentation tool is used.
+context:
+  scaffold_script: fixture.sh

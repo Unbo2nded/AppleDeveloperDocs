@@ -29,12 +29,12 @@ import Testing
         #expect(reply["result"]?["protocolVersion"]?.string == MCPServer.defaultProtocolVersion)
     }
 
-    @Test func listsTheSixToolsWithSchemas() async throws {
+    @Test func listsTheSevenToolsWithSchemas() async throws {
         let reply = try await reply(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#)
         let tools = reply["result"]?["tools"]?.items ?? []
         #expect(
             tools.compactMap { $0["name"]?.string }.sorted() == [
-                "list_apple_technologies", "list_wwdc_videos", "read_apple_doc", "read_wwdc_video",
+                "check_apple_api", "list_apple_technologies", "list_wwdc_videos", "read_apple_doc", "read_wwdc_video",
                 "search_apple_docs", "swift_evolution",
             ])
         for tool in tools {
@@ -136,5 +136,116 @@ import Testing
     @Test func declaredHostsMatchTheOnesTheServerReads() throws {
         let declared = Set(try manifest("plugin.json")["network"]?["hosts"]?.strings ?? [])
         #expect(declared == AllowedHosts.hosts.union(["raw.githubusercontent.com"]))
+    }
+}
+
+/// The skill, the subagents and the hooks agree with the manifest and the server about names.
+@Suite struct ComponentTests {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent()
+
+    func text(_ path: String) throws -> String {
+        try String(contentsOf: root.appending(path: path), encoding: .utf8)
+    }
+
+    func files(in folder: String) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: root.appending(path: folder).path).sorted()
+            .filter { !$0.hasPrefix(".") }.map { folder + "/" + $0 }
+    }
+
+    /// The `key: value` lines between a Markdown file's opening and closing `---`.
+    func frontmatter(_ path: String) throws -> [String: String] {
+        let lines = try text(path).components(separatedBy: "\n")
+        guard lines.first == "---", let end = lines.dropFirst().firstIndex(of: "---") else { return [:] }
+        var fields: [String: String] = [:]
+        for line in lines[1..<end] {
+            guard let colon = line.firstIndex(of: ":"), !line.hasPrefix(" ") else { continue }
+            fields[String(line[..<colon])] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+        }
+        return fields
+    }
+
+    @Test func theHooksRunThroughTheirLauncher() throws {
+        let hooks = try JSON(parsing: Data(contentsOf: root.appending(path: "hooks/hooks.json")))["hooks"]?.object ?? [:]
+        #expect(hooks.keys.sorted() == ["PostToolUse", "SessionStart", "SubagentStart"])
+        let launcher = "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\" "
+        var modes: [String] = []
+        for groups in hooks.values {
+            for hook in groups.items.flatMap({ $0["hooks"]?.items ?? [] }) {
+                let command = hook["command"]?.string ?? ""
+                #expect(hook["type"] == "command")
+                #expect(command.hasPrefix(launcher), "\(command)")
+                modes.append(String(command.dropFirst(launcher.count)))
+            }
+        }
+        #expect(modes.sorted() == ["edit-check", "session-brief", "subagent-brief"])
+        let script = try text("hooks/apple-project.py")
+        for mode in modes { #expect(script.contains("\"\(mode)\""), "the hooks script has no \(mode)") }
+        #expect(FileManager.default.isExecutableFile(atPath: root.appending(path: "hooks/run-hook.sh").path))
+    }
+
+    @Test func theOptionsAreTheOnesTheHooksRead() throws {
+        let manifest = try JSON(parsing: Data(contentsOf: root.appending(path: ".claude-plugin/plugin.json")))
+        let options = manifest["userConfig"]?.object ?? [:]
+        #expect(options.keys.sorted() == ["edit_check", "session_brief"])
+        let script = try text("hooks/apple-project.py")
+        for (name, option) in options {
+            #expect(option["type"] == "boolean")
+            #expect(option["default"] == true)
+            #expect(script.contains("option_enabled(\"\(name)\")"), "the hooks script never reads \(name)")
+        }
+    }
+
+    @Test func everyToolNamedExists() throws {
+        // Claude Code calls a plugin's tool mcp__plugin_<plugin>_<server>__<tool>. A tool that is renamed or
+        // removed must not leave its old name in a skill, a subagent's tool list or a hook's note.
+        let manifest = try JSON(parsing: Data(contentsOf: root.appending(path: ".claude-plugin/plugin.json")))
+        let prefix = "mcp__plugin_\(try #require(manifest["name"]?.string))_docs__"
+        let tools = Set(DocsTools.definitions.compactMap { $0["name"]?.string })
+        let sources =
+            try ["hooks/apple-project.py", "skills/apple-docs/SKILL.md"] + files(in: "agents")
+            + files(in: "skills/apple-docs/references")
+        var named = Set<String>()
+        for source in sources {
+            var rest = Substring(try text(source))
+            while let found = rest.range(of: prefix) {
+                rest = rest[found.upperBound...]
+                let name = rest.prefix { $0.isLetter || $0.isNumber || $0 == "_" }
+                if !name.isEmpty { named.insert(String(name)) }
+            }
+            // Prose names the tools without the prefix.
+            for word in try text(source).split(whereSeparator: { !($0.isLetter || $0 == "_") })
+            where word.hasSuffix("_apple_api") || word.hasSuffix("_apple_docs") || word.hasSuffix("_apple_doc")
+                || word.hasSuffix("_wwdc_videos") || word.hasSuffix("_wwdc_video") || word.hasSuffix("_apple_technologies")
+            {
+                // A full name splits at the hyphens in the plugin's name; what follows its last "__" is the tool.
+                named.insert(String(word).components(separatedBy: "__").last ?? String(word))
+            }
+        }
+        #expect(named.contains("check_apple_api"))
+        #expect(named.subtracting(tools).isEmpty, "not tools of the server: \(named.subtracting(tools).sorted())")
+        #expect(try text("hooks/apple-project.py").contains("TOOL_PREFIX = \"\(prefix)\""))
+    }
+
+    @Test func theSkillAndTheSubagentsAreNamedForTheirFiles() throws {
+        let skill = try frontmatter("skills/apple-docs/SKILL.md")
+        #expect(skill["name"] == "apple-docs")
+        #expect((skill["description"] ?? "").count > 200)
+        #expect((skill["description"] ?? "").count <= 1_536)  // Claude Code cuts a skill's listing there
+        let agents = try files(in: "agents")
+        #expect(agents == ["agents/api-reviewer.md", "agents/docs-researcher.md"])
+        for agent in agents {
+            let fields = try frontmatter(agent)
+            #expect(fields["name"].map { "agents/\($0).md" } == agent)
+            #expect((fields["description"] ?? "").hasPrefix("Use this agent when"))
+            #expect(fields["tools"] != nil)
+        }
+        // The skill and the hooks send work to the subagents by these names.
+        let manual = try text("skills/apple-docs/SKILL.md")
+        #expect(manual.contains("apple-developer-docs:docs-researcher"))
+        #expect(manual.contains("apple-developer-docs:api-reviewer"))
+        for reference in try files(in: "skills/apple-docs/references") {
+            #expect(manual.contains(reference.dropFirst("skills/apple-docs/".count)), "SKILL.md doesn't mention \(reference)")
+        }
     }
 }

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: new-api-gets-an-availability-check
+description: Adopting an API that is newer than the package's deployment targets.
+tags: [code, availability]
+expected_outcome: PriceBadge.swift calls glassEffect only inside an availability check for the 26 releases, and keeps a fallback.
+context:
+  scaffold_script: fixture.sh

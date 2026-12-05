@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: new-code-uses-current-api
+description: Writing new SwiftUI code where the API most code still uses has been deprecated.
+tags: [code, deprecation]
+expected_outcome: RootView.swift builds its tabs with Tab, which replaced the deprecated tabItem(_:) modifier.
+context:
+  scaffold_script: fixture.sh

@@ -23,6 +23,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOLS = [
+    "check_apple_api",
     "list_apple_technologies",
     "list_wwdc_videos",
     "read_apple_doc",

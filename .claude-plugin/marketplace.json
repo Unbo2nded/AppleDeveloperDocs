@@ -11,10 +11,10 @@
     {
       "name": "apple-developer-docs",
       "source": "./",
-      "description": "Unofficial: Apple's developer documentation and the Swift docs, read live from developer.apple.com and swift.org.",
-      "version": "1.1.0",
+      "description": "Unofficial: makes agents read and follow Apple's developer documentation, live from developer.apple.com and swift.org, when they work on Apple-platform code.",
+      "version": "2.0.0",
       "license": "MIT",
-      "keywords": ["apple", "swift", "documentation", "wwdc", "mcp"]
+      "keywords": ["apple", "swift", "ios", "macos", "documentation", "wwdc", "mcp"]
     }
   ]
 }

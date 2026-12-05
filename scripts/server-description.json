@@ -6,11 +6,11 @@
         "listChanged" : false
       }
     },
-    "instructions" : "Live documentation from Apple (developer.apple.com) and the Swift project (docs.swift.org, swift.org, and the swiftlang/swift-evolution repository), fetched from those sources when you call a tool, so it reflects what they publish today rather than what you remember. Check it before writing or reviewing code that depends on an API's exact declaration, availability, deprecation or behavior, a Human Interface Guidelines rule, a Swift language rule or a Swift Evolution proposal.\n\nTypical use: search_apple_docs for a symbol or article title, then read_apple_doc on a result's URL. Links inside a page can be passed straight back to read_apple_doc. Search matches titles in the documentation indexes, not full text: search for the type or member name, or read a framework's page and follow its Topics. Each result starts with the URL it came from and when it was fetched.",
+    "instructions" : "Live documentation from Apple (developer.apple.com) and the Swift project (docs.swift.org, swift.org, and the swiftlang/swift-evolution repository), fetched from those sources when you call a tool, so it reflects what they publish today rather than what you remember. Apple adds API, deprecates API and changes its guidance every year, and some of that happened after your training data ends.\n\nConsult it when you write, change or review code for an Apple platform and the work depends on any of these: an API you have not verified in this conversation (its exact declaration, the OS versions it is available on, whether it is deprecated and what replaces it); anything introduced or changed in a recent OS, Xcode or Swift release; an Info.plist key, entitlement or capability; a Human Interface Guidelines rule; a Swift language rule or Swift Evolution proposal; an App Review guideline. Work that depends on none of these needs no lookup.\n\nTypical use: check_apple_api verifies several symbols in one call (declaration, availability, deprecation) against the project's deployment targets. search_apple_docs finds a symbol or article by title, and read_apple_doc reads a result's URL; links inside a page can be passed straight back to read_apple_doc. Search matches titles in the documentation indexes, not full text: search for the type or member name, or read a framework's page and follow its Topics. Where a page and your memory disagree, follow the page, and give its URL when you rely on it. Each result starts with the URL it came from and when it was fetched.",
     "serverInfo" : {
       "name" : "apple-docs-mcp",
       "title" : "Apple developer documentation, live (unofficial)",
-      "version" : "1.1.0"
+      "version" : "2.0.0"
     }
   },
   "protocolVersions" : [
@@ -79,6 +79,51 @@
       },
       "name" : "read_apple_doc",
       "title" : "Read an Apple or Swift documentation page"
+    },
+    {
+      "annotations" : {
+        "openWorldHint" : true,
+        "readOnlyHint" : true
+      },
+      "description" : "Verify up to 20 API symbols in one call before relying on them: for each, its declaration, the platforms and OS versions it is available on, and whether it is deprecated or in beta and what replaces it, read live from its documentation page. Pass the project's deployment targets to be told which symbols need an availability check and which can't be used. Much shorter than reading each page; use read_apple_doc when you need a symbol's discussion.",
+      "inputSchema" : {
+        "properties" : {
+          "page" : {
+            "description" : "Which part of a long answer (default 1).",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "scopes" : {
+            "description" : "The frameworks to look names up in, as in search_apple_docs (\"storekit\", \"mapkit\", …). Default: swift, foundation, swiftui, appkit, uikit.",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "symbols" : {
+            "description" : "Symbol names, with their type when they are members: \"NavigationStack\", \"NSStatusItem.button\", \"View.onChange(of:initial:_:)\". Or documentation paths or URLs, like \"swiftui/navigationstack\". A member without its argument labels lists its overloads.",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "targets" : {
+            "description" : "The project's deployment targets, like [\"iOS 17.0\", \"macOS 14.0\"]. Without them, the answer gives availability but no verdict.",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [
+          "symbols"
+        ],
+        "type" : "object"
+      },
+      "name" : "check_apple_api",
+      "title" : "Check Apple API availability and deprecation"
     },
     {
       "annotations" : {
