@@ -1,0 +1,18 @@
+{
+  "name": "unbo2nded",
+  "owner": {
+    "name": "Unbo2nded"
+  },
+  "description": "Unbo2nded's plugins for coding agents.",
+  "plugins": [
+    {
+      "name": "name-guidelines",
+      "source": {
+        "source": "github",
+        "repo": "Unbo2nded/NameGuidelines"
+      },
+      "description": "Has agents name things by what already exists: the platform's name for the same thing, then its owner's pattern for that kind of thing, each looked up in its source.",
+      "license": "MIT"
+    }
+  ]
+}
