@@ -5,6 +5,18 @@
   },
   "plugins": [
     {
+      "name": "apple-developer-docs",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Unbo2nded/AppleDeveloperDocs.git"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
       "name": "name-guidelines",
       "source": {
         "source": "url",

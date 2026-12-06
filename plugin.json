@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "apple-developer-docs",
+  "version": "2.1.0",
+  "description": "Unofficial: makes agents read and follow Apple's developer documentation when they work on Apple-platform code. Live API reference, Human Interface Guidelines, WWDC transcripts, the Swift book and Swift Evolution from developer.apple.com and swift.org, with a skill that says when to look something up.",
+  "author": {
+    "name": "Unbo2nded",
+    "url": "https://github.com/Unbo2nded"
+  },
+  "homepage": "https://github.com/Unbo2nded/AppleDeveloperDocs",
+  "repository": "https://github.com/Unbo2nded/AppleDeveloperDocs",
+  "license": "MIT",
+  "keywords": ["apple", "swift", "swiftui", "appkit", "uikit", "ios", "macos", "xcode", "documentation", "human-interface-guidelines", "wwdc", "swift-evolution", "mcp"]
+}

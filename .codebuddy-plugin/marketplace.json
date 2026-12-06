@@ -6,6 +6,24 @@
   "description": "Unbo2nded's plugins for coding agents.",
   "plugins": [
     {
+      "name": "apple-developer-docs",
+      "source": {
+        "source": "github",
+        "repo": "Unbo2nded/AppleDeveloperDocs"
+      },
+      "description": "Unofficial: makes agents read and follow Apple's developer documentation, live from developer.apple.com and swift.org, when they work on Apple-platform code.",
+      "license": "MIT",
+      "keywords": [
+        "apple",
+        "swift",
+        "ios",
+        "macos",
+        "documentation",
+        "wwdc",
+        "mcp"
+      ]
+    },
+    {
       "name": "name-guidelines",
       "source": {
         "source": "github",

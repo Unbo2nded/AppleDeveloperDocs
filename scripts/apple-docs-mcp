@@ -1,6 +1,6 @@
 #!/bin/bash
-# Starts the documentation server for Claude Code. The first start after the plugin is installed or
-# updated builds the server from the plugin's source; later starts reuse that build.
+# Starts the documentation server for the agent the plugin is installed in. The first start after the
+# plugin is installed or updated builds the server from the plugin's source; later starts reuse that build.
 set -euo pipefail
 
 fail() {
@@ -13,9 +13,11 @@ fail() {
 xcode-select -p >/dev/null 2>&1 || fail "building the server needs Xcode 16 or later, or the Command Line Tools (xcode-select --install)."
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# Claude Code gives plugins a data folder that outlives updates; run by hand, the build goes in .build.
-if [ -n "${CLAUDE_PLUGIN_DATA:-}" ]; then
-  scratch="$CLAUDE_PLUGIN_DATA/build"
+# Claude Code gives plugins a data folder that outlives updates, as CLAUDE_PLUGIN_DATA. Agents that read
+# the Agent Plugins format give one as PLUGIN_DATA. Run by hand, the build goes in .build.
+data="${CLAUDE_PLUGIN_DATA:-${PLUGIN_DATA:-}}"
+if [ -n "$data" ]; then
+  scratch="$data/build"
 else
   scratch="$root/.build"
 fi

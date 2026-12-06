@@ -21,6 +21,26 @@ Everything is active from your next session. [Unbo2nded/Plugins](https://github.
 
 The server runs on your Mac; Claude Code starts it for each session, and nothing is hosted. The first start after installing or updating builds the server from this repository's source: about 10 seconds on an Apple silicon Mac, longer on slower ones. Claude Code connects right away, and a tool call made during the build waits for it. The build is kept in the plugin's data folder, so later starts are immediate.
 
+## Install in other agents
+
+Other agents get the skill and the tools. The hooks and the subagents are Claude Code plugin parts: an agent has them only if it runs Claude Code's plugin format itself. The requirements are the same, because the plugin builds its server on your Mac.
+
+| Agent | Install |
+| --- | --- |
+| GitHub Copilot CLI | `copilot plugin marketplace add Unbo2nded/Plugins`, then `copilot plugin install apple-developer-docs@unbo2nded` |
+| VS Code | Run **Chat: Install Plugin from Source** from the Command Palette, and enter `https://github.com/Unbo2nded/AppleDeveloperDocs` |
+| Codex CLI | `codex plugin marketplace add Unbo2nded/Plugins`, then install it from `/plugins` |
+| CodeBuddy | `/plugin marketplace add Unbo2nded/Plugins`, then `/plugin install apple-developer-docs@unbo2nded` |
+| Devin CLI | `devin plugins install Unbo2nded/AppleDeveloperDocs` |
+| OpenClaw | `openclaw plugins install git:github.com/Unbo2nded/AppleDeveloperDocs` |
+
+- **Grok Build**'s terminal UI reads the plugins that Claude Code has on the same Mac, so after the Claude Code install there is nothing more to run.
+- **Any other agent that reads Agent Skills** takes the skill from `npx skills add Unbo2nded/AppleDeveloperDocs`. The skill needs the tools, so also set the server up as [Other MCP clients](#other-mcp-clients) says.
+- **Gemini CLI, Antigravity and Goose** can't take this repository as a plugin or an extension. Each looks for its own hooks or subagents in the folders that hold Claude Code's, and would misread them. Use the skill installer and the server setup there too.
+- Droid, Augment and Qwen Code read Claude Code plugins, but their documentation doesn't say whether they start a server that the plugin's manifest declares, so they aren't in the table.
+
+Only the Claude Code install has been run. The other commands follow each agent's own documentation. This repository's first-start check starts the server the way the [Agent Plugins](https://agent-plugins.org) format describes, which is the format GitHub Copilot CLI, VS Code, Codex and OpenClaw read.
+
 ## What it does in a session
 
 | Part | When it acts | What it does |
@@ -124,7 +144,7 @@ The default scopes are `swift`, `foundation`, `swiftui`, `appkit`, `uikit` and `
 
 ## Other MCP clients
 
-The skill, the hooks and the subagents are Claude Code plugin parts. Other clients get the tools, and the server's instructions, which say when a lookup is needed. Build the server, then configure your client to run it as a stdio server with no arguments:
+Any client that speaks MCP can run the server without the plugin. It gets the tools, and the server's instructions, which say when a lookup is needed. Build the server, then configure your client to run it as a stdio server with no arguments:
 
 ```bash
 git clone https://github.com/Unbo2nded/AppleDeveloperDocs.git
@@ -168,6 +188,7 @@ claude plugin validate . --strict
 - `hooks/hooks.json`, `hooks/run-hook.sh`, `hooks/apple-project.py`: the hooks. The launcher runs the Python script, which finds the project and writes the brief, and checks edits. Its tests build their own projects and indexes in temporary folders.
 - `skills/apple-docs`: the skill and its reference files. `agents`: the two subagents.
 - `evals`: cases for `claude plugin eval`, which runs each with and without the plugin.
+- `plugin.json` and `mcp.json`: the same plugin for agents that read the [Agent Plugins](https://agent-plugins.org) format, which covers the skill and the server. Tests keep the manifest in step with Claude Code's, and the first-start check starts the server through `mcp.json`.
 - `.claude-plugin/plugin.json`: the plugin manifest. Keep its version in step with `MCPServer.version`; a test checks this. Tests also check that every tool the skill, the subagents and the hooks name exists, and that the plugin's options are the ones the hooks read.
 - `.claude-plugin/marketplace.json`, `.github/plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.codebuddy-plugin/marketplace.json`: copies of the marketplace files in [Unbo2nded/Plugins](https://github.com/Unbo2nded/Plugins). They are written there and pushed here, so don't edit them. Their entries carry no version.
 
