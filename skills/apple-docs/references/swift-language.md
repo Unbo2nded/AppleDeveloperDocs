@@ -27,7 +27,7 @@ Search matches titles. In the Swift book and the migration guide the titles are 
 ## Check a feature against the project's Swift version
 
 1. Find the proposal: `swift_evolution` with `{"query": "default actor isolation"}` lists matching proposals with their status.
-2. Read the status. "implemented, Swift 6.2" means the feature is in compilers from 6.2 on. "accepted", "activeReview" or "returnedForRevision" means no released compiler has it yet.
+2. Read the status. Only "implemented" with a version number ("implemented, Swift 6.2") says which compilers have the feature: those from that version on. Any other status ("accepted", "activeReview", "returnedForRevision", or "implemented" with no version number) does not say. Treat the feature as absent until the proposal's text or a build shows otherwise.
 3. Compare with the project's compiler version. Do not use a feature newer than it.
 4. Read the proposal itself with `{"id": "SE-0466"}` when the exact rules matter. Proposals are long; give them to the `apple-developer-docs:docs-researcher` subagent when only one question needs answering.
 

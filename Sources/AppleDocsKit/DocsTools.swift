@@ -226,7 +226,7 @@ public final class DocsTools: Sendable {
                 "targets": [
                     "type": "array", "items": ["type": "string"],
                     "description":
-                        "The project's deployment targets, like [\"iOS 17.0\", \"macOS 14.0\"]. Without them, the answer gives availability but no verdict.",
+                        "The project's deployment targets, like [\"iOS 17.0\", \"macOS 14.0\"]. Without them, the verdict covers deprecation and beta status only.",
                 ],
                 "scopes": [
                     "type": "array", "items": ["type": "string"],

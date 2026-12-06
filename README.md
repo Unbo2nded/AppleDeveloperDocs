@@ -68,7 +68,7 @@ Both hooks are on by default. Each has an option that turns it off:
 
 ### What it costs
 
-The skill's and the two subagents' descriptions are in every session, about 900 tokens by `claude plugin details`. The brief is added only in an Apple project. It is about 1,200 characters for a project with one manifest, and longer when a repository holds several. The skill's text (about 3,000 tokens) loads when the agent uses it.
+The skill's and the two subagents' descriptions are in every session, about 950 tokens by `claude plugin details`. The brief is added only in an Apple project. It is about 1,200 characters for a project with one manifest, and longer when a repository holds several. The skill's text (about 3,600 tokens) loads when the agent uses it.
 
 ## Example prompts
 

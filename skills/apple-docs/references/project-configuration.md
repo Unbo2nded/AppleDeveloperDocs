@@ -4,7 +4,7 @@ Configuration is made of exact strings. A key that is one character off is ignor
 
 ## Information property list keys
 
-Every key has a page at `bundleresources/information-property-list/<key in lowercase>`, such as `bundleresources/information-property-list/nscamerausagedescription`. The page gives the exact key, the name Xcode shows for it, its type and the OS versions that read it.
+A key's page is usually at `bundleresources/information-property-list/<key in lowercase>`, such as `bundleresources/information-property-list/nscamerausagedescription`. When that path is not found, search for the key before concluding that it does not exist. The page gives the exact key, the name Xcode shows for it, its type and the OS versions that read it.
 
 - To find a key, search the `bundleresources` scope: `search_apple_docs` with `{"query": "camera usage", "scopes": ["bundleresources"]}`. The list of all keys is at `bundleresources/information-property-list`.
 - Usage description keys (`NS…UsageDescription`) are required when the app uses API that reaches a protected resource such as the camera, the microphone, location or photos. The key's page says so, and links to the article on requesting authorization for that resource.

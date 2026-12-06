@@ -19,7 +19,7 @@ Use this when the task is to adopt something new, to update a project for a new 
 2. **Find the session.** `list_wwdc_videos` with `{"event": "wwdc2025", "filter": "liquid glass"}`. Without `event` it lists the latest WWDC only, so pass the year the feature was introduced. `read_wwdc_video` with `{"video": "wwdc2025/219"}` gives the description, chapters, the code shown, chapter summaries and the transcript.
 3. **Verify every new symbol.** `check_apple_api` with the symbols and the deployment targets. New API is by definition newer than most deployment targets, so expect `NEEDS AN AVAILABILITY CHECK`.
 4. **Write it with availability checks.** Give each new call a fallback for older systems that keeps the feature working there, unless the user wants the feature only on the new OS.
-5. **Look for what the release deprecated.** The same updates page and release notes list deprecations. Do not migrate deprecated code the task does not cover; mention it.
+5. **Look for what the release deprecated.** The release notes list deprecations. Do not migrate deprecated code the task does not cover; mention it.
 
 Sessions and long articles run to tens of thousands of characters. Give them to the `apple-developer-docs:docs-researcher` subagent with the question to answer, and read only its brief.
 
