@@ -11,11 +11,11 @@ This project isn't affiliated with or endorsed by Apple. The documentation belon
 ## Install in Claude Code
 
 ```
-/plugin marketplace add Unbo2nded/AppleDeveloperDocs
+/plugin marketplace add Unbo2nded/Plugins
 /plugin install apple-developer-docs@unbo2nded
 ```
 
-Everything is active from your next session. If you installed it as `apple-docs` (versions 1.0.x), remove that first with `/plugin uninstall apple-docs@unbo2nded`.
+Everything is active from your next session. [Unbo2nded/Plugins](https://github.com/Unbo2nded/Plugins) is the marketplace of Unbo2nded's plugins. This repository carries a copy of it, so `/plugin marketplace add Unbo2nded/AppleDeveloperDocs` adds the same marketplace. If you installed the plugin as `apple-docs` (versions 1.0.x), remove that first with `/plugin uninstall apple-docs@unbo2nded`.
 
 **Requirements:** macOS 14 or later, with Xcode 16 or later or the Command Line Tools (Swift 6). There's no account or key.
 
@@ -168,7 +168,8 @@ claude plugin validate . --strict
 - `hooks/hooks.json`, `hooks/run-hook.sh`, `hooks/apple-project.py`: the hooks. The launcher runs the Python script, which finds the project and writes the brief, and checks edits. Its tests build their own projects and indexes in temporary folders.
 - `skills/apple-docs`: the skill and its reference files. `agents`: the two subagents.
 - `evals`: cases for `claude plugin eval`, which runs each with and without the plugin.
-- `.claude-plugin`: the plugin and marketplace manifests. Keep their versions in step with `MCPServer.version`; a test checks this. Tests also check that every tool the skill, the subagents and the hooks name exists, and that the plugin's options are the ones the hooks read.
+- `.claude-plugin/plugin.json`: the plugin manifest. Keep its version in step with `MCPServer.version`; a test checks this. Tests also check that every tool the skill, the subagents and the hooks name exists, and that the plugin's options are the ones the hooks read.
+- `.claude-plugin/marketplace.json`, `.github/plugin/marketplace.json` and `.agents/plugins/marketplace.json`: copies of the marketplace files in [Unbo2nded/Plugins](https://github.com/Unbo2nded/Plugins). They are written there and pushed here, so don't edit them. Their entries carry no version.
 
 CI runs the Swift and hook tests, and checks first starts through the launcher, including one the client gives up on, on every push and pull request, on Xcode 16, 26 and 27. None of it touches the network.
 

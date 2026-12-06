@@ -1,0 +1,15 @@
+{
+  "name": "unbo2nded",
+  "interface": {
+    "displayName": "Unbo2nded"
+  },
+  "plugins": [
+    {
+      "name": "name-guidelines",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Unbo2nded/NameGuidelines.git"
+      }
+    }
+  ]
+}

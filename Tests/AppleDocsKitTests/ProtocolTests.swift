@@ -94,7 +94,7 @@ import Testing
     }
 }
 
-/// The plugin manifests and the server report one version.
+/// The plugin manifest and the server report one version.
 @Suite struct ManifestTests {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent()
@@ -105,7 +105,6 @@ import Testing
 
     @Test func versionsAgree() throws {
         #expect(try manifest("plugin.json")["version"]?.string == MCPServer.version)
-        #expect(try manifest("marketplace.json")["plugins"]?.items.first?["version"]?.string == MCPServer.version)
     }
 
     @Test func thePluginStartsTheServerThroughItsLauncher() throws {
