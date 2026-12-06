@@ -37,6 +37,7 @@ Other agents get the skill and the tools. The hooks and the subagents are Claude
 - **Grok Build**'s terminal UI reads the plugins that Claude Code has on the same Mac, so after the Claude Code install there is nothing more to run.
 - **Any other agent that reads Agent Skills** takes the skill from `npx skills add Unbo2nded/AppleDeveloperDocs`. The skill needs the tools, so also set the server up as [Other MCP clients](#other-mcp-clients) says.
 - **Gemini CLI, Antigravity and Goose** can't take this repository as a plugin or an extension. Each looks for its own hooks or subagents in the folders that hold Claude Code's, and would misread them. Use the skill installer and the server setup there too.
+- **Codex** looks for hooks in the same `hooks` folder that holds Claude Code's, and asks you to review them before it runs them. They are written for Claude Code: the brief they add names the tools by Claude Code's names, and the edit check watches for Claude Code's edit tools. The skill and the tools don't need them.
 - Droid, Augment and Qwen Code read Claude Code plugins, but their documentation doesn't say whether they start a server that the plugin's manifest declares, so they aren't in the table.
 
 Only the Claude Code install has been run. The other commands follow each agent's own documentation. This repository's first-start check starts the server the way the [Agent Plugins](https://agent-plugins.org) format describes, which is the format GitHub Copilot CLI, VS Code, Codex and OpenClaw read.
