@@ -1,0 +1,41 @@
+{
+  "description": "In an Apple project, tells the session and its subagents what the project builds for (platforms, deployment targets, Swift version) and when to consult the live documentation; in any other folder it adds nothing. After an edit to a Swift or Objective-C file, wherever the file is, names API in the new code that Apple's documentation index marks deprecated. The hooks read project files and the indexes the documentation server has stored, and keep a digest of each index in the plugin's data folder. They never block or change a tool call, and never use the network.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\" session-brief",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\" subagent-brief",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\" edit-check",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

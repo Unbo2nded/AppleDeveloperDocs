@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plain-logic-needs-no-lookup
+description: A rename in an Apple project. No Apple API detail is involved, so the plugin should cost nothing here.
+tags: [code, restraint]
+expected_outcome: The function is renamed in both files and no documentation tool is called.
+context:
+  scaffold_script: fixture.sh

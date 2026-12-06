@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0
+
+The plugin now tells agents when to consult the documentation and what to do with it. Until now it only gave them the tools, and left it to the agent to think of using them.
+
+- In an Apple project, each session and each subagent starts with a brief: the project's platforms, deployment targets, Swift version and settings and the Apple frameworks it imports, then when to look something up and with which tool. A folder is an Apple project when it has a `Package.swift`, an Xcode project or workspace, a Tuist `Project.swift` or an XcodeGen `project.yml`, at its root or, in a git repository, up to two folders down. Other folders get no brief.
+- After an edit to a Swift or Objective-C file, a check names API in the new code that Apple's documentation index marks deprecated, with its documentation link. It runs wherever the file is, reads the indexes the server has already stored, reports only what the edit added, and never blocks an edit.
+- A new tool, `check_apple_api`, checks up to 20 symbols in one call: declaration, availability and deprecation for each, and against the deployment targets you pass, whether each needs an availability check or can't be used. It takes names such as `NSStatusItem.button` as well as paths.
+- The `apple-docs` skill says which facts to look up instead of recalling, how to look them up cheaply, and how to apply availability, deprecation and the guidelines. It has reference files for the Human Interface Guidelines, the Swift language and Swift Evolution, releases and WWDC, and project configuration.
+- Two subagents: `docs-researcher` reads as many pages as a question needs and returns a short brief with source links, and `api-reviewer` checks changed code against the live documentation and the deployment targets.
+- Two options, `session_brief` and `edit_check`, turn the brief and the check off.
+- The server's instructions now say when a lookup is needed, for clients that have only the tools.
+- An eval suite for `claude plugin eval` runs six cases with and without the plugin.
+
+The six tools of 1.x are unchanged. It is a major version because the plugin now adds a brief to sessions in Apple projects.
+
 ## 1.1.0
 
 - The project is now AppleDeveloperDocs, and the plugin is now `apple-developer-docs@unbo2nded`; its MCP server is `docs`. To move from 1.0.x, uninstall `apple-docs@unbo2nded`, then add the marketplace from `Unbo2nded/AppleDeveloperDocs` and install `apple-developer-docs@unbo2nded`. The tools are unchanged.
