@@ -8,8 +8,8 @@
     {
       "name": "apple-developer-docs",
       "source": {
-        "source": "github",
-        "repo": "Unbo2nded/AppleDeveloperDocs"
+        "source": "url",
+        "url": "https://github.com/Unbo2nded/AppleDeveloperDocs.git"
       },
       "description": "Unofficial: makes agents read and follow Apple's developer documentation, live from developer.apple.com and swift.org, when they work on Apple-platform code.",
       "license": "MIT",
@@ -26,8 +26,8 @@
     {
       "name": "name-guidelines",
       "source": {
-        "source": "github",
-        "repo": "Unbo2nded/NameGuidelines"
+        "source": "url",
+        "url": "https://github.com/Unbo2nded/NameGuidelines.git"
       },
       "description": "Has agents name things by what already exists: the platform's name for the same thing, then its owner's pattern for that kind of thing, each looked up in its source.",
       "license": "MIT"
