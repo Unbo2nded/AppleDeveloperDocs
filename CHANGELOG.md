@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0
+
+Other agents can install the plugin, and it comes from a marketplace of its own.
+
+- A `plugin.json` and an `mcp.json` at the root describe the plugin in the [Agent Plugins](https://agent-plugins.org) format, so agents that read it get the skill and the tools: GitHub Copilot CLI, VS Code, Codex and OpenClaw among them. The hooks and the subagents remain Claude Code plugin parts. The README has each agent's install command and says what has been run.
+- The launcher builds in the data folder that such an agent gives as `PLUGIN_DATA`, as it does in the one Claude Code gives.
+- The skill's description is 1,020 characters, down from 1,067, because the Agent Skills format allows 1,024. The skill also says how the tools are named outside Claude Code, and what to do in an agent that doesn't have the subagents.
+- The marketplace is now [Unbo2nded/Plugins](https://github.com/Unbo2nded/Plugins). This repository carries a copy of its files, so `/plugin marketplace add Unbo2nded/AppleDeveloperDocs` adds the same marketplace.
+
 ## 2.0.0
 
 The plugin now tells agents when to consult the documentation and what to do with it. Until now it only gave them the tools, and left it to the agent to think of using them.

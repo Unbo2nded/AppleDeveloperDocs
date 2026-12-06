@@ -1,6 +1,6 @@
 ---
 name: apple-docs
-description: This skill should be used when writing, changing, reviewing or debugging code for an Apple platform (iOS, iPadOS, macOS, watchOS, tvOS, visionOS) in Swift, SwiftUI, UIKit, AppKit or Objective-C, or editing Xcode project settings, Info.plist keys or entitlements, when the user asks to "build an iOS app", "add a macOS feature", "use the new API", "adopt Liquid Glass", "update for the new SDK", "fix a deprecation warning", "fix a Swift 6 concurrency error", "check availability" or "follow the Human Interface Guidelines", and when the user asks a question about Apple's API, guidelines or releases, such as "is this API deprecated", "what replaced it", "which iOS version added it", "what's new in SwiftUI", "what does the HIG say" or "will App Review allow this". It says which facts to look up in Apple's live documentation instead of recalling them, how to look them up cheaply with the apple-developer-docs tools, and how to apply availability, deprecation and guideline rules to the code. It is not needed for code that depends on no Apple or Swift API detail.
+description: This skill should be used when writing, changing, reviewing or debugging code for an Apple platform (iOS, iPadOS, macOS, watchOS, tvOS, visionOS) in Swift, SwiftUI, UIKit, AppKit or Objective-C, or editing Xcode project settings, Info.plist keys or entitlements, when the user asks to "build an iOS app", "add a macOS feature", "use the new API", "adopt Liquid Glass", "update for the new SDK", "fix a deprecation warning", "fix a Swift 6 concurrency error", "check availability" or "follow the Human Interface Guidelines", and when the user asks about Apple's API, guidelines or releases, such as "is this API deprecated", "what replaced it", "which iOS version added it", "what's new in SwiftUI", "what does the HIG say" or "will App Review allow this". It says which facts to look up in Apple's live documentation instead of recalling them, how to look them up cheaply, and how to apply availability, deprecation and guideline rules to the code. It is not needed for code that depends on no Apple or Swift API detail.
 ---
 
 # Working from Apple's documentation
@@ -36,7 +36,9 @@ The oldest deployment target of each platform decides which API can be called wi
 
 ## 3. Look up at the lowest cost
 
-The tools are named `mcp__plugin_apple-developer-docs_docs__<tool>`. If they are not loaded yet, load them by name with tool search.
+In Claude Code the tools are named `mcp__plugin_apple-developer-docs_docs__<tool>`. If they are not loaded yet, load them by name with tool search. Other agents name the same tools after the `apple-developer-docs` server, so find each one by the last part of its name, such as `check_apple_api`.
+
+The two subagents this manual names come with the Claude Code plugin. In an agent that does not have them, do that step yourself with the same tools.
 
 | Need | Tool |
 | --- | --- |

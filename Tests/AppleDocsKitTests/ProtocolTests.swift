@@ -94,7 +94,7 @@ import Testing
     }
 }
 
-/// The plugin manifests and the server report one version.
+/// The plugin manifest and the server report one version.
 @Suite struct ManifestTests {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent()
@@ -105,13 +105,31 @@ import Testing
 
     @Test func versionsAgree() throws {
         #expect(try manifest("plugin.json")["version"]?.string == MCPServer.version)
-        #expect(try manifest("marketplace.json")["plugins"]?.items.first?["version"]?.string == MCPServer.version)
     }
 
     @Test func thePluginStartsTheServerThroughItsLauncher() throws {
         let server = try manifest("plugin.json")["mcpServers"]?["docs"]
         #expect(server?["command"] == "bash")
         #expect(server?["args"] == ["${CLAUDE_PLUGIN_ROOT}/scripts/apple-docs-mcp"])
+    }
+
+    @Test func theAgentPluginsManifestAgreesWithClaudeCodes() throws {
+        // plugin.json at the root describes the same plugin for agents that read the Agent Plugins format.
+        let open = try JSON(parsing: Data(contentsOf: root.appending(path: "plugin.json")))
+        let claude = try manifest("plugin.json")
+        for field in ["name", "version", "author", "homepage", "repository", "license", "keywords"] {
+            #expect(open[field] == claude[field], "\(field) differs")
+        }
+    }
+
+    @Test func theAgentPluginsFormatStartsTheServerThroughItsLauncher() throws {
+        // That format takes no placeholder in a command, so mcp.json names the launcher by its path in the
+        // plugin, and the agent runs the file itself.
+        let servers = try JSON(parsing: Data(contentsOf: root.appending(path: "mcp.json")))["mcpServers"]
+        #expect(servers?.object?.keys.sorted() == ["apple-developer-docs"])
+        #expect(servers?["apple-developer-docs"]?["type"] == "stdio")
+        #expect(servers?["apple-developer-docs"]?["command"] == "./scripts/apple-docs-mcp")
+        #expect(FileManager.default.isExecutableFile(atPath: root.appending(path: "scripts/apple-docs-mcp").path))
     }
 
     @Test func toolNamesFitTheAPILimit() throws {
@@ -231,7 +249,7 @@ import Testing
         let skill = try frontmatter("skills/apple-docs/SKILL.md")
         #expect(skill["name"] == "apple-docs")
         #expect((skill["description"] ?? "").count > 200)
-        #expect((skill["description"] ?? "").count <= 1_536)  // Claude Code cuts a skill's listing there
+        #expect((skill["description"] ?? "").count <= 1_024)  // the most the Agent Skills format allows
         let agents = try files(in: "agents")
         #expect(agents == ["agents/api-reviewer.md", "agents/docs-researcher.md"])
         for agent in agents {

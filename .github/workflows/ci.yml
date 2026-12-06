@@ -36,6 +36,8 @@ jobs:
         run: |
           python3 -m json.tool .claude-plugin/plugin.json >/dev/null
           python3 -m json.tool .claude-plugin/marketplace.json >/dev/null
+          python3 -m json.tool plugin.json >/dev/null
+          python3 -m json.tool mcp.json >/dev/null
           python3 -m json.tool scripts/server-description.json >/dev/null
           python3 -m json.tool hooks/hooks.json >/dev/null
           bash -n scripts/apple-docs-mcp

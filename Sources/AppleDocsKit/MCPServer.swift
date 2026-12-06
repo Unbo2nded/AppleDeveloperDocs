@@ -3,7 +3,7 @@ import Foundation
 /// An MCP server over stdio: one JSON-RPC message per line in, one per line out.
 public final class MCPServer: Sendable {
     /// The server's version, reported to clients. The plugin manifests carry the same number.
-    public static let version = "2.0.0"
+    public static let version = "2.1.0"
     static let protocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
     static let defaultProtocolVersion = "2025-06-18"
 

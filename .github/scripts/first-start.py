@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starts the server the way Claude Code starts the plugin's server: through scripts/apple-docs-mcp, with
-stdin held open. It checks three starts:
+stdin held open. It checks four starts:
 
 1. A first start, with an empty plugin data folder. The launcher's stand-in must answer initialize and
    tools/list at once, hold a tool call until the build finishes, and then hand over to the server, which
@@ -8,6 +8,8 @@ stdin held open. It checks three starts:
 2. A second start, which must reuse the build.
 3. A first start that the client gives up on, as Claude Code does after 30 seconds. The build must finish
    anyway, so that the next start is immediate.
+4. A first start the way an agent that reads the Agent Plugins format makes it: the command from mcp.json,
+   run in the plugin's folder, with PLUGIN_ROOT and PLUGIN_DATA set. The build must go in that data folder.
 
 Every line on stdout must be JSON-RPC. The tool call it makes is answered without the network.
 """
@@ -36,10 +38,18 @@ INITIALIZE = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
                          "clientInfo": {"name": "first-start-check", "version": "1"}}}
 
 
-def start(data_folder):
-    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT, CLAUDE_PLUGIN_DATA=data_folder)
+def start(data_folder, agent_plugins=False):
+    if agent_plugins:
+        with open(os.path.join(ROOT, "mcp.json"), encoding="utf-8") as file:
+            server = json.load(file)["mcpServers"]["apple-developer-docs"]
+        command = [server["command"]] + server.get("args", [])
+        env = {name: value for name, value in os.environ.items() if not name.startswith("CLAUDE_PLUGIN_")}
+        env.update(PLUGIN_ROOT=ROOT, PLUGIN_DATA=data_folder)
+    else:
+        command = ["bash", os.path.join(ROOT, "scripts", "apple-docs-mcp")]
+        env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT, CLAUDE_PLUGIN_DATA=data_folder)
     return subprocess.Popen(
-        ["bash", os.path.join(ROOT, "scripts", "apple-docs-mcp")],
+        command, cwd=ROOT,  # the Agent Plugins format runs a server in the plugin's folder
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, text=True, bufsize=1,
         start_new_session=True)  # its own process group, so the check can stop it the way a client might
 
@@ -77,8 +87,8 @@ def connect(server):
     return began, time.monotonic() - began, tools
 
 
-def session(data_folder):
-    server = start(data_folder)
+def session(data_folder, agent_plugins=False):
+    server = start(data_folder, agent_plugins)
     began, connected, tools = connect(server)
     # search_apple_docs refuses an empty query before it fetches anything.
     send(server, {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
@@ -126,4 +136,9 @@ with tempfile.TemporaryDirectory() as data_folder:
 with tempfile.TemporaryDirectory() as data_folder:
     abandoned_start(data_folder)
     print("A first start that the client stopped still finished its build, and the next start was immediate.")
+with tempfile.TemporaryDirectory() as data_folder:
+    connected, answered = session(data_folder, agent_plugins=True)
+    if not os.path.exists(os.path.join(data_folder, "build", "built-from")):
+        sys.exit("A start through mcp.json didn't build in the PLUGIN_DATA folder.")
+    print(f"A start through mcp.json: connected after {connected:.1f} s; tool call answered after {answered:.1f} s.")
 print("The plugin's server starts at once, answers, and writes only JSON-RPC to stdout.")
