@@ -191,7 +191,7 @@ claude plugin validate . --strict
 - `evals`: cases for `claude plugin eval`, which runs each with and without the plugin.
 - `plugin.json` and `mcp.json`: the same plugin for agents that read the [Agent Plugins](https://agent-plugins.org) format, which covers the skill and the server. Tests keep the manifest in step with Claude Code's, and the first-start check starts the server through `mcp.json`.
 - `.claude-plugin/plugin.json`: the plugin manifest. Keep its version in step with `MCPServer.version`; a test checks this. Tests also check that every tool the skill, the subagents and the hooks name exists, and that the plugin's options are the ones the hooks read.
-- `.claude-plugin/marketplace.json`, `.github/plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.codebuddy-plugin/marketplace.json`: copies of the marketplace files in [Unbo2nded/Plugins](https://github.com/Unbo2nded/Plugins). They are written there and pushed here, so don't edit them. Their entries carry no version.
+- `.claude-plugin/marketplace.json`, `.github/plugin/marketplace.json`, `.agents/plugins/marketplace.json` and `.codebuddy-plugin/marketplace.json`: copies of the marketplace files in [Unbo2nded/Plugins](https://github.com/Unbo2nded/Plugins). They are written there, and `.github/workflows/sync-marketplace.yml` fetches them again every day, so don't edit them. To fetch them now, run `gh workflow run sync-marketplace.yml`. Their entries carry no version.
 
 CI runs the Swift and hook tests, and checks first starts through the launcher, including one the client gives up on, on every push and pull request, on Xcode 16, 26 and 27. None of it touches the network.
 
